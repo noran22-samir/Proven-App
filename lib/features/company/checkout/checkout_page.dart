@@ -1,6 +1,13 @@
+// المسار: نفس مكان ملف الـ Checkout الحالي عندكم (بدّل محتواه كله، وسيب اسم الملف زي ما هو)
+//
+// التعديلات عن النسخة القديمة:
+//  1) الـ validation بقى لكل حقل لوحده (مبقاش كل الحقول تحمرّ لما تكتب في حقل واحد)
+//  2) زرار Back بتاع الموبايل متعطل أثناء الدفع (PopScope)
+//  3) صورة المشروع بتتحمل مصغّرة من Cloudinary
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/features/projects/project_cover.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({
@@ -274,60 +281,64 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     final isProcessing = _status == _PayStatus.processing;
 
-    return Scaffold(
-      backgroundColor: _backgroundColor,
-      appBar: AppBar(
-        backgroundColor: _elevatedColor,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: isProcessing ? null : widget.onBack,
-          icon: Icon(Icons.arrow_back_rounded, color: _accent),
+    return PopScope(
+      // أثناء الدفع زرار Back بتاع الموبايل ميقفلش الشاشة
+      canPop: !isProcessing,
+      child: Scaffold(
+        backgroundColor: _backgroundColor,
+        appBar: AppBar(
+          backgroundColor: _elevatedColor,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            onPressed: isProcessing ? null : widget.onBack,
+            icon: Icon(Icons.arrow_back_rounded, color: _accent),
+          ),
+          title: Text(
+            'Checkout',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _textColor),
+          ),
         ),
-        title: Text(
-          'Checkout',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _textColor),
-        ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-              child: Opacity(
-                opacity: isProcessing ? 0.5 : 1,
-                child: IgnorePointer(
-                  ignoring: isProcessing,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildOrderSummary(),
-                      const SizedBox(height: 16),
-                      _buildCardPreview(),
-                      const SizedBox(height: 20),
-                      _buildForm(),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Icon(Icons.lock_outline_rounded, size: 16, color: _accent),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'Your card details are not saved.',
-                              style: TextStyle(fontSize: 12.5, color: _secondaryTextColor),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                child: Opacity(
+                  opacity: isProcessing ? 0.5 : 1,
+                  child: IgnorePointer(
+                    ignoring: isProcessing,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildOrderSummary(),
+                        const SizedBox(height: 16),
+                        _buildCardPreview(),
+                        const SizedBox(height: 20),
+                        _buildForm(),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Icon(Icons.lock_outline_rounded, size: 16, color: _accent),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Your card details are not saved.',
+                                style: TextStyle(fontSize: 12.5, color: _secondaryTextColor),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          _buildBottomBar(isProcessing),
-        ],
+            _buildBottomBar(isProcessing),
+          ],
+        ),
       ),
     );
   }
@@ -356,7 +367,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 clipBehavior: Clip.antiAlias,
                 child: widget.imageUrl != null
                     ? Image.network(
-                        widget.imageUrl!,
+                        ProjectCover.thumb(widget.imageUrl!, 200),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
                             Icon(Icons.image_outlined, color: _accent),
@@ -512,9 +523,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _buildForm() {
+    // مفيش autovalidateMode هنا: كل حقل ليه الـ autovalidateMode بتاعه
     return Form(
       key: _formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -523,6 +534,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           TextFormField(
             controller: _numberController,
             validator: _validateNumber,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             keyboardType: TextInputType.number,
             textInputAction: TextInputAction.next,
             inputFormatters: [_CardNumberFormatter()],
@@ -536,6 +548,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           TextFormField(
             controller: _nameController,
             validator: _validateName,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             keyboardType: TextInputType.name,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
@@ -556,6 +569,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     TextFormField(
                       controller: _expiryController,
                       validator: _validateExpiry,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
                       inputFormatters: [_ExpiryFormatter()],
@@ -576,6 +590,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     TextFormField(
                       controller: _cvvController,
                       validator: _validateCvv,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       obscureText: true,
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.done,

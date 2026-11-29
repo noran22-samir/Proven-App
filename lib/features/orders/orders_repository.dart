@@ -1,12 +1,4 @@
-// PATH: lib/features/orders/orders_repository.dart
-// ACTION: NEW file. Create a NEW folder: lib/features/orders/
-//
-// Everything about the "orders" collection, matching firestore.rules:
-//  - company creates an order with status 'paid' (price, creatorId, fee 10%, creator 90%)
-//  - creator moves paid -> delivered (deliveryLink)
-//  - admin moves delivered -> completed
 import 'dart:math';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -38,8 +30,7 @@ class OrdersRepository {
   // ───────────── Company ─────────────
 
   /// Mock payment: no real money, it only creates the order.
-  /// Returns the new order id.
-  Future<String> buy(String projectId) async {
+   Future<String> buy(String projectId) async {
     final user = _auth.currentUser;
     if (user == null) throw const OrderException('not-signed-in');
 
