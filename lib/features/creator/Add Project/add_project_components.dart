@@ -191,12 +191,12 @@ class PriceField extends StatelessWidget {
           Container(
             width: 61,
             height: double.infinity,
-            color: const Color.fromARGB(255, 58, 97, 128),
+            color: const Color(0xFF173B56),
             alignment: Alignment.center,
             child: Text(
               'EGP',
               style: TextStyle(
-                color: p.text,
+                color: p.accent,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/app_palette.dart';
 
@@ -37,16 +38,19 @@ String? validateCustomCategory(String raw) {
   if (!RegExp(r'\p{L}', unicode: true).hasMatch(t)) {
     return 'Category must contain letters.';
   }
-  if (t.toLowerCase() == 'other') return 'Please write a more specific category.';
+  if (t.toLowerCase() == 'other') {
+    return 'Please write a more specific category.';
+  }
   return null;
 }
 
-/// ينضّف التصنيف: لو بيطابق تصنيف موجود (بغض النظر عن الحروف) بيستخدم الموجود،
-/// غير كده بيكبّر أول حرف من كل كلمة.
+/// ينضّف التصنيف
 String normalizeCategory(String raw) {
   final t = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
   for (final c in kProjectCategories) {
-    if (c != kOtherCategory && c.toLowerCase() == t.toLowerCase()) return c;
+    if (c != kOtherCategory && c.toLowerCase() == t.toLowerCase()) {
+      return c;
+    }
   }
   return t
       .split(' ')
@@ -91,7 +95,12 @@ class CategoryDropdown extends StatelessWidget {
 }
 
 class PriceInput extends StatelessWidget {
-  const PriceInput({super.key, required this.controller, this.enabled = true});
+  const PriceInput({
+    super.key,
+    required this.controller,
+    this.enabled = true,
+  });
+
   final TextEditingController controller;
   final bool enabled;
 
@@ -102,7 +111,7 @@ class PriceInput extends StatelessWidget {
     return Container(
       height: 52,
       decoration: BoxDecoration(
-        color: p.card.withValues(alpha: 0.6),
+        color: p.card,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: p.border),
       ),
@@ -112,7 +121,7 @@ class PriceInput extends StatelessWidget {
           Container(
             width: 61,
             height: double.infinity,
-            color: const Color(0xFF173B56),
+            color: p.headerStart,
             alignment: Alignment.center,
             child: Text(
               'EGP',
@@ -122,7 +131,11 @@ class PriceInput extends StatelessWidget {
               ),
             ),
           ),
-          Container(width: 1, height: double.infinity, color: p.border),
+          Container(
+            width: 1,
+            height: double.infinity,
+            color: p.border,
+          ),
           Expanded(
             child: TextField(
               controller: controller,
