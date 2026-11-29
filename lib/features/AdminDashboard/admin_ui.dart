@@ -1,11 +1,13 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/features/projects/projects_repository.dart';
 
 const adminGold = Color(0xFFF2B84B);
 const adminGreen = Color(0xFF34D399);
-const adminRed = Color(0xFFFF8A80);
+const adminRed = Color.fromARGB(255, 182, 82, 73);
 
 BoxDecoration adminCard({Color? border}) => BoxDecoration(
       color: AppColors.tertiaryContainer.withValues(alpha: 0.55),
@@ -83,25 +85,33 @@ class AdminChip extends StatelessWidget {
 }
 
 class AdminNotice extends StatelessWidget {
-  const AdminNotice({super.key, required this.icon, required this.text, this.onRetry});
+  const AdminNotice({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.onRetry,
+  });
+
   final IconData icon;
   final String text;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 46, color: AppColors.onTertiaryContainer),
+            Icon(icon, size: 46, color: palette.muted),
             const SizedBox(height: 12),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.onTertiaryContainer),
+              style: TextStyle(color: palette.muted),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 12),

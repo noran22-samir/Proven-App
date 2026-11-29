@@ -1,8 +1,10 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart'
     show FirebaseException, FirebaseFirestore;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/features/projects/projects_repository.dart';
 import 'admin_ui.dart';
 
@@ -77,6 +79,7 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final status = s('status');
     final price = adminNum(p['price']);
     final images = p['images'] is List ? p['images'] as List : const [];
@@ -86,7 +89,7 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
         : <String>[];
 
     return Scaffold(
-      backgroundColor: AppColors.tertiary,
+      backgroundColor: palette.bg,
       appBar: AppBar(
         title: Text(status == 'approved' ? 'Published project' : 'Review project'),
       ),
@@ -108,17 +111,26 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                     ),
                     const SizedBox(width: 8),
                     if (s('category').isNotEmpty)
-                      AdminChip(s('category'), AppColors.inversePrimary),
+                      AdminChip(s('category'), palette.accent),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(s('title'),
-                    style: const TextStyle(
-                        fontSize: 26, fontWeight: FontWeight.w800)),
+                Text(
+                  s('title'),
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: palette.text,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text('Submitted ${adminDate(p['createdAt'])}',
-                    style: const TextStyle(
-                        fontSize: 12.5, color: AppColors.onTertiaryContainer)),
+                Text(
+                  'Submitted ${adminDate(p['createdAt'])}',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: palette.muted,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 _box(
                   child: Row(
@@ -127,38 +139,55 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('LISTING PRICE',
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    letterSpacing: 1,
-                                    color: AppColors.onTertiaryContainer)),
+                            Text(
+                              'LISTING PRICE',
+                              style: TextStyle(
+                                fontSize: 11,
+                                letterSpacing: 1,
+                                color: palette.muted,
+                              ),
+                            ),
                             const SizedBox(height: 4),
-                            Text(adminMoney(price),
-                                style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
-                                    color: adminGold)),
+                            const Text(
+                              '',
+                              style: TextStyle(fontSize: 24),
+                            ),
+                            Text(
+                              adminMoney(price),
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: adminGold,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       Container(
-                          width: 1,
-                          height: 44,
-                          color: AppColors.outline.withValues(alpha: 0.3)),
+                        width: 1,
+                        height: 44,
+                        color: palette.border.withValues(alpha: 0.3),
+                      ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Creator gets ${adminMoney(price * 0.9)}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.inversePrimary)),
+                            Text(
+                              'Creator gets ${adminMoney(price * 0.9)}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: palette.accent,
+                              ),
+                            ),
                             const SizedBox(height: 4),
-                            const Text('Platform fee 10%',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.onTertiaryContainer)),
+                            Text(
+                              'Platform fee 10%',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: palette.muted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -173,7 +202,9 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                   child: Text(
                     s('description').isEmpty ? '—' : s('description'),
                     style: TextStyle(
-                        height: 1.55, color: Colors.white.withValues(alpha: 0.88)),
+                      height: 1.55,
+                      color: palette.text.withValues(alpha: 0.88),
+                    ),
                   ),
                 ),
                 if (tech.isNotEmpty) ...[
@@ -184,7 +215,8 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final t in tech) AdminChip(t, AppColors.inversePrimary)
+                        for (final t in tech)
+                          AdminChip(t, palette.accent)
                       ],
                     ),
                   ),
@@ -195,16 +227,19 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                   child: Column(
                     children: [
                       _LinkRow(
-                          icon: Icons.play_circle_outline_rounded,
-                          label: 'Live demo',
-                          url: s('demoLink')),
+                        icon: Icons.play_circle_outline_rounded,
+                        label: 'Live demo',
+                        url: s('demoLink'),
+                      ),
                       Divider(
-                          height: 20,
-                          color: AppColors.outline.withValues(alpha: 0.2)),
+                        height: 20,
+                        color: palette.border.withValues(alpha: 0.2),
+                      ),
                       _LinkRow(
-                          icon: Icons.code_rounded,
-                          label: 'Source code (GitHub)',
-                          url: s('githubLink')),
+                        icon: Icons.code_rounded,
+                        label: 'Source code (GitHub)',
+                        url: s('githubLink'),
+                      ),
                     ],
                   ),
                 ),
@@ -212,13 +247,18 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                   const SizedBox(height: 12),
                   _box(
                     title: 'Last reason',
-                    child: Text(s('rejectionReason'),
-                        style: const TextStyle(color: adminRed)),
+                    child: Text(
+                      s('rejectionReason'),
+                      style: const TextStyle(color: Color.fromARGB(255, 185, 85, 76)),
+                    ),
                   ),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: adminRed)),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: Color.fromARGB(255, 209, 97, 87)),
+                  ),
                 ],
               ],
             ),
@@ -234,15 +274,20 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
       return const SizedBox.shrink();
     }
 
+    final palette = context.palette;
+
     final spinner = const SizedBox(
-        width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2));
+      width: 18,
+      height: 18,
+      child: CircularProgressIndicator(strokeWidth: 2.2),
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-        color: AppColors.tertiary,
+        color: palette.bg,
         border: Border(
-          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.25)),
+          top: BorderSide(color: palette.border.withValues(alpha: 0.25)),
         ),
       ),
       child: SafeArea(
@@ -261,13 +306,16 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                             status: 'unpublished',
                             doneMessage: 'Project unpublished',
                           ),
-                  icon: _busy ? spinner : const Icon(Icons.visibility_off_outlined),
+                  icon: _busy
+                      ? spinner
+                      : const Icon(Icons.visibility_off_outlined),
                   label: const Text('Unpublish'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: adminRed,
-                    side: BorderSide(color: adminRed.withValues(alpha: 0.6)),
+                    foregroundColor: const Color.fromARGB(255, 190, 73, 63),
+                    side: BorderSide(color: const Color.fromARGB(255, 202, 95, 85).withValues(alpha: 0.6)),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               )
@@ -290,9 +338,12 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                         label: const Text('Reject'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: adminRed,
-                          side: BorderSide(color: adminRed.withValues(alpha: 0.6)),
+                          side: BorderSide(
+                            color: adminRed.withValues(alpha: 0.6),
+                          ),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
@@ -306,13 +357,17 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                             _busy ? null : () => _run('approved', 'Project approved'),
                         icon: _busy
                             ? spinner
-                            : const Icon(Icons.check_circle_outline, size: 18),
+                            : const Icon(
+                                Icons.check_circle_outline,
+                                size: 18,
+                              ),
                         label: const Text('Approve'),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.brandNavy,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
@@ -324,6 +379,8 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
   }
 
   Widget _creatorBox() {
+    final palette = context.palette;
+
     return FutureBuilder<Map<String, dynamic>?>(
       future: _creator,
       builder: (context, snap) {
@@ -347,14 +404,15 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.tertiary,
+                  color: palette.bg,
                   border: Border.all(color: adminGold, width: 1.5),
                 ),
                 child: Text(
                   name.isEmpty ? '?' : name[0].toUpperCase(),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.inversePrimary),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: palette.accent,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -362,18 +420,29 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name.isEmpty ? 'Creator' : name,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(
+                      name.isEmpty ? 'Creator' : name,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: palette.text,
+                      ),
+                    ),
                     if (f('email').isNotEmpty)
-                      Text(f('email'),
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.onTertiaryContainer)),
+                      Text(
+                        f('email'),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: palette.muted,
+                        ),
+                      ),
                     if (uni.isNotEmpty)
-                      Text(uni,
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.onTertiaryContainer)),
+                      Text(
+                        uni,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: palette.muted,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -385,15 +454,20 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
   }
 
   Widget _cover(String url) {
+    final palette = context.palette;
+
     Widget placeholder() => Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.primaryContainer, AppColors.tertiaryContainer],
+              colors: [palette.headerStart, palette.card],
             ),
           ),
-          child: const Center(
-            child: Icon(Icons.image_not_supported_outlined,
-                size: 40, color: AppColors.inversePrimary),
+          child: Center(
+            child: Icon(
+              Icons.image_not_supported_outlined,
+              size: 40,
+              color: palette.accent,
+            ),
           ),
         );
 
@@ -403,30 +477,42 @@ class _AdminProjectReviewPageState extends State<AdminProjectReviewPage> {
         height: 180,
         width: double.infinity,
         child: url.startsWith('http')
-            ? Image.network(url,
-                fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder())
+            ? Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => placeholder(),
+              )
             : placeholder(),
       ),
     );
   }
 
-  Widget _box({required Widget child, String? title}) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: adminCard(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (title != null) ...[
-              Text(title,
-                  style:
-                      const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
-            ],
-            child,
+  Widget _box({required Widget child, String? title}) {
+    final palette = context.palette;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: adminCard(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: palette.text,
+              ),
+            ),
+            const SizedBox(height: 12),
           ],
-        ),
-      );
+          child,
+        ],
+      ),
+    );
+  }
 }
 
 class _LinkRow extends StatelessWidget {
@@ -437,27 +523,36 @@ class _LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final has = url.isNotEmpty;
+
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.inversePrimary),
+        Icon(icon, size: 20, color: palette.accent),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 12.5, color: AppColors.onTertiaryContainer)),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: palette.muted,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(has ? url : 'Not provided',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      color: has
-                          ? Colors.white
-                          : AppColors.onTertiaryContainer.withValues(alpha: 0.8))),
+              Text(
+                has ? url : 'Not provided',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: has
+                      ? palette.text
+                      : palette.muted.withValues(alpha: 0.8),
+                ),
+              ),
             ],
           ),
         ),
@@ -465,7 +560,7 @@ class _LinkRow extends StatelessWidget {
           IconButton(
             tooltip: 'Copy link',
             icon: const Icon(Icons.copy_rounded, size: 18),
-            color: AppColors.inversePrimary,
+            color: palette.accent,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: url));
               ScaffoldMessenger.of(context)
@@ -513,14 +608,24 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return AlertDialog(
-      backgroundColor: AppColors.tertiaryContainer,
-      title: Text(widget.title),
+      backgroundColor: palette.card,
+      title: Text(
+        widget.title,
+        style: TextStyle(color: palette.text),
+      ),
       content: TextField(
         controller: _c,
         maxLines: 3,
         autofocus: true,
-        decoration: InputDecoration(hintText: widget.hint, errorText: _error),
+        style: TextStyle(color: palette.text),
+        decoration: InputDecoration(
+          hintText: widget.hint,
+          hintStyle: TextStyle(color: palette.muted),
+          errorText: _error,
+        ),
       ),
       actions: [
         TextButton(
@@ -529,7 +634,10 @@ class _ReasonDialogState extends State<_ReasonDialog> {
         ),
         TextButton(
           onPressed: _submit,
-          child: Text(widget.confirm, style: const TextStyle(color: adminRed)),
+          child: Text(
+            widget.confirm,
+            style: const TextStyle(color: adminRed),
+          ),
         ),
       ],
     );

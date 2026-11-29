@@ -1,13 +1,9 @@
-// المسار: lib/features/creator/Add Project/picked_images_grid.dart   (ملف جديد)
-//
-// بديل ProjectImageGrid الوهمي: بيعرض الصور اللي اختارها الكريتور فعلاً،
-// وبيدّيه زرار إضافة وزرار حذف لكل صورة. (الكلاس القديم ProjectImageGrid بقى مش مستخدم.)
 
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'add_project_components.dart' show DashedBorderPainter, ImageChip;
-import 'add_project_palette.dart';
 
 class PickedImagesGrid extends StatelessWidget {
   const PickedImagesGrid({
@@ -38,13 +34,13 @@ class PickedImagesGrid extends StatelessWidget {
         childAspectRatio: 1.45,
       ),
       itemBuilder: (_, i) {
-        if (i < images.length) return _filled(i);
-        return _empty();
+        if (i < images.length) return _filled(context, i);
+        return _empty(context);
       },
     );
   }
 
-  Widget _filled(int i) {
+  Widget _filled(BuildContext context, int i) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
       child: Stack(
@@ -65,7 +61,11 @@ class PickedImagesGrid extends StatelessWidget {
                   color: Color(0xDD02070C),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded, size: 17),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 17,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -74,18 +74,20 @@ class PickedImagesGrid extends StatelessWidget {
     );
   }
 
-  Widget _empty() {
+  Widget _empty(BuildContext context) {
+    final p = context.palette;
+
     return GestureDetector(
       onTap: enabled ? onAdd : null,
       child: CustomPaint(
         painter: DashedBorderPainter(
-          color: AppColors.border.withValues(alpha: 0.9),
+          color: p.border.withValues(alpha: 0.9),
           radius: 15,
         ),
-        child: const Center(
+        child: Center(
           child: Icon(
             Icons.add_photo_alternate_outlined,
-            color: AppColors.muted,
+            color: p.muted,
             size: 26,
           ),
         ),

@@ -1,9 +1,5 @@
-// المسار: lib/features/creator/Add Project/project_form_fields.dart   (ملف جديد)
-//
-// التصنيفات + حقل Category (مع "Other" يكتب فيه الكريتور تصنيفه) + حقل السعر بـ hint.
-
 import 'package:flutter/material.dart';
-import 'add_project_palette.dart';
+import 'package:proven/core/theme/app_palette.dart';
 
 const kOtherCategory = 'Other';
 
@@ -72,16 +68,22 @@ class CategoryDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return DropdownButtonFormField<String>(
       key: ValueKey(value),
       initialValue: value,
       isExpanded: true,
-      dropdownColor: AppColors.surface,
+      dropdownColor: p.card,
       menuMaxHeight: 360,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.muted),
+      icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.muted),
+      style: TextStyle(color: p.text),
       items: [
         for (final c in kProjectCategories)
-          DropdownMenuItem(value: c, child: Text(c, overflow: TextOverflow.ellipsis)),
+          DropdownMenuItem(
+            value: c,
+            child: Text(c, overflow: TextOverflow.ellipsis),
+          ),
       ],
       onChanged: enabled ? onChanged : null,
     );
@@ -95,12 +97,14 @@ class PriceInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Container(
       height: 52,
       decoration: BoxDecoration(
-        color: AppColors.field,
+        color: p.card.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: p.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Row(
@@ -110,24 +114,34 @@ class PriceInput extends StatelessWidget {
             height: double.infinity,
             color: const Color(0xFF173B56),
             alignment: Alignment.center,
-            child: const Text('EGP',
-                style: TextStyle(
-                    color: AppColors.primaryBright, fontWeight: FontWeight.w700)),
+            child: Text(
+              'EGP',
+              style: TextStyle(
+                color: p.accent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-          Container(width: 1, height: double.infinity, color: AppColors.border),
+          Container(width: 1, height: double.infinity, color: p.border),
           Expanded(
             child: TextField(
               controller: controller,
               enabled: enabled,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              style: TextStyle(color: p.text),
+              cursorColor: p.accent,
+              decoration: InputDecoration(
                 hintText: 'e.g. 8500  (100 - 100,000)',
+                hintStyle: TextStyle(color: p.muted),
                 filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 15,
+                ),
               ),
             ),
           ),

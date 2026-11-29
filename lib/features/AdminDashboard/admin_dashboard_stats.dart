@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'admin_ui.dart';
 
 /// Real numbers, calculated by the dashboard from Firestore.
@@ -19,6 +21,8 @@ class AdminDashboardStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Column(
       children: [
         Row(
@@ -29,7 +33,7 @@ class AdminDashboardStats extends StatelessWidget {
                 label: 'Total sales',
                 value: adminMoney(totalSales),
                 helper: 'Gross, all orders',
-                color: Colors.white,
+                color: p.text,
               ),
             ),
             const SizedBox(width: 10),
@@ -53,7 +57,7 @@ class AdminDashboardStats extends StatelessWidget {
                 label: 'Pending review',
                 value: '$pendingReview',
                 helper: 'Projects waiting',
-                color: AppColors.inversePrimary,
+                color: p.accent,
               ),
             ),
             const SizedBox(width: 10),
@@ -90,6 +94,8 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: adminCard(),
@@ -105,9 +111,9 @@ class _StatCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.onTertiaryContainer,
+                    color: p.muted,
                   ),
                 ),
               ),
@@ -131,7 +137,7 @@ class _StatCard extends StatelessWidget {
             helper,
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.onTertiaryContainer.withValues(alpha: 0.85),
+              color: p.muted.withValues(alpha: 0.85),
             ),
           ),
         ],

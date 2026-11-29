@@ -15,19 +15,36 @@ import 'package:proven/features/company/company_shell.dart';
 import 'package:proven/features/creator/creator_shell.dart';
 import 'package:proven/core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
-import 'package:proven/core/theme/colors.dart';
 import 'package:proven/features/AdminDashboard/admin_dashboard.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:proven/core/theme/theme_cubit.dart';
+import 'package:proven/core/theme/app_palette.dart';
+
+const String onboardingCompletedKey = 'hasSeenOnboarding';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  await Firebase.initializeApp(options: kIsWeb ? webFirebaseOptions : null);
-  runApp(const MyApp());
+
+  await Firebase.initializeApp(
+    options: kIsWeb ? webFirebaseOptions : null,
+  );
+
+  final prefs = await SharedPreferences.getInstance();
+
+  runApp(
+    BlocProvider(
+      create: (_) => ThemeCubit(prefs),
+      child: const MyApp(),
+    ),
+  );
 }
 
 enum _Stage {
   splash,
-  retry, // could not read the account (no internet): try again
+  retry,
   onboarding,
   auth,
   home,
@@ -44,10 +61,7 @@ class _MyAppState extends State<MyApp> {
   int _currentIndex = 0;
   _Stage _stage = _Stage.splash;
 
-  // the role of the signed in user (read from Firestore): decides the home
   UserRole? _role;
-
-  // a user who started sign up but did not finish (null = start from the top)
   SessionInfo? _unfinishedSession;
 
   final AuthService _authService = AuthService();
@@ -56,7 +70,6 @@ class _MyAppState extends State<MyApp> {
     MarketPage(),
     const Center(child: Text('Ai Matchmaker')),
     const Center(child: Text('Orders')),
-    // temporary: the real Profile screen will have the Logout button
     Center(
       child: ElevatedButton.icon(
         onPressed: _logout,
@@ -68,7 +81,9 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _logout() async {
     await _authService.logout();
+
     if (!mounted) return;
+
     setState(() {
       _currentIndex = 0;
       _role = null;
@@ -77,16 +92,27 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  // Splash finished: is someone already signed in, and where did they stop?
+  // تحديد الشاشة بعد انتهاء الـ Splash
   Future<void> _routeAfterSplash() async {
     try {
       final session = await _authService.currentSession();
+
       if (!mounted) return;
 
+      if (session == null) {
+        final prefs = await SharedPreferences.getInstance();
+        final hasSeenOnboarding =
+            prefs.getBool(onboardingCompletedKey) ?? false;
+
+        setState(() {
+          _stage = hasSeenOnboarding ? _Stage.auth : _Stage.onboarding;
+        });
+
+        return;
+      }
+
       setState(() {
-        if (session == null) {
-          _stage = _Stage.onboarding;
-        } else if (!session.profileComplete) {
+        if (!session.profileComplete) {
           _unfinishedSession = session;
           _stage = _Stage.auth;
         } else {
@@ -97,17 +123,37 @@ class _MyAppState extends State<MyApp> {
       });
     } catch (_) {
       if (!mounted) return;
-      // signed in but the role could not be read (no internet): retry screen
-      setState(() {
-        _stage = _authService.isSignedIn ? _Stage.retry : _Stage.onboarding;
-      });
+
+      if (_authService.isSignedIn) {
+        setState(() => _stage = _Stage.retry);
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final hasSeenOnboarding =
+            prefs.getBool(onboardingCompletedKey) ?? false;
+
+        if (!mounted) return;
+
+        setState(() {
+          _stage = hasSeenOnboarding ? _Stage.auth : _Stage.onboarding;
+        });
+      }
     }
   }
 
-  // ---------------------------------------------------------------------
-  // homes: one per role
-  // ---------------------------------------------------------------------
+  // حفظ انتهاء الـ Onboarding والانتقال للـ Auth
+  Future<void> _finishOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
 
+    await prefs.setBool(onboardingCompletedKey, true);
+
+    if (!mounted) return;
+
+    setState(() {
+      _stage = _Stage.auth;
+    });
+  }
+
+  // بناء الشاشة الرئيسية حسب نوع الحساب
   Widget _buildHome() {
     switch (_role) {
       case UserRole.admin:
@@ -129,7 +175,9 @@ class _MyAppState extends State<MyApp> {
         );
 
       case null:
-        return const Scaffold(body: Center(child: Text('Invalid user role')));
+        return const Scaffold(
+          body: Center(child: Text('Invalid user role')),
+        );
     }
   }
 
@@ -158,6 +206,7 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
+  // تحديد الشاشة الحالية
   Widget _buildStage() {
     switch (_stage) {
       case _Stage.splash:
@@ -188,7 +237,10 @@ class _MyAppState extends State<MyApp> {
                     },
                     child: const Text('Try again'),
                   ),
-                  TextButton(onPressed: _logout, child: const Text('Log out')),
+                  TextButton(
+                    onPressed: _logout,
+                    child: const Text('Log out'),
+                  ),
                 ],
               ),
             ),
@@ -198,7 +250,7 @@ class _MyAppState extends State<MyApp> {
       case _Stage.onboarding:
         return OnboardingScreen(
           key: const ValueKey('onboarding'),
-          onFinished: () => setState(() => _stage = _Stage.auth),
+          onFinished: _finishOnboarding,
         );
 
       case _Stage.auth:
@@ -223,30 +275,37 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Proven',
+    return BlocBuilder<ThemeCubit, ThemeMode>(
+      builder: (context, mode) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Proven',
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: mode,
+        builder: (context, child) {
+          final isDark =
+              Theme.of(context).brightness == Brightness.dark;
 
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
-
-      // التحكم في لون وأيقونات شريط الموبايل العلوي والسفلي
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          systemNavigationBarColor: AppColors.tertiary,
-          systemNavigationBarIconBrightness: Brightness.light,
-          systemNavigationBarDividerColor: Colors.transparent,
-          systemNavigationBarContrastEnforced: false,
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              systemNavigationBarColor: context.palette.bg,
+              systemNavigationBarIconBrightness:
+                  isDark ? Brightness.light : Brightness.dark,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarContrastEnforced: false,
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness:
+                  isDark ? Brightness.light : Brightness.dark,
+              statusBarBrightness:
+                  isDark ? Brightness.dark : Brightness.light,
+            ),
+            child: child!,
+          );
+        },
+        home: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 450),
+          child: _buildStage(),
         ),
-        child: child!,
-      ),
-
-      home: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 450),
-        child: _buildStage(),
       ),
     );
   }

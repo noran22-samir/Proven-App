@@ -1,6 +1,10 @@
+
+// PATH: lib/features/onboarding/onboarding_screen.dart
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/core/theme/colors.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -72,9 +76,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = context.palette;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF07121C) : Colors.white,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -89,16 +94,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? AppColors.borderOutline : AppColors.textPrimary,
+                      color: p.text,
                     ),
                   ),
                   TextButton(
                     onPressed: widget.onFinished,
                     child: Text(
                       'Skip',
-                      style: TextStyle(
-                        color: isDark ? AppColors.borderOutline : AppColors.textSecondary,
-                      ),
+                      style: TextStyle(color: p.muted),
                     ),
                   ),
                 ],
@@ -111,7 +114,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 controller: _controller,
                 itemCount: _pages.length,
                 onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (context, index) => _buildPage(index, isDark),
+                itemBuilder: (context, index) => _buildPage(index, isDark, p),
               ),
             ),
 
@@ -127,7 +130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildPage(int index, bool isDark) {
+  Widget _buildPage(int index, bool isDark, AppPalette p) {
     final item = _pages[index];
     final color = isDark ? item.darkColor : item.lightColor;
     final lineColor = isDark ? const Color(0xFF2A4A66) : const Color(0xFFB9C3D3);
@@ -198,7 +201,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.borderOutline : AppColors.textPrimary,
+              color: p.text,
             ),
           ),
           const SizedBox(height: 10),
@@ -208,9 +211,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
-              color: isDark
-                  ? AppColors.borderOutline.withValues(alpha: 0.7)
-                  : AppColors.textSecondary,
+              color: p.muted,
             ),
           ),
           const SizedBox(height: 16),

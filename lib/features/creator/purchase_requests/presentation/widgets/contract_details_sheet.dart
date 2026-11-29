@@ -1,11 +1,6 @@
-// المسار: lib/features/creator/purchase_requests/presentation/widgets/contract_details_sheet.dart   (بدّل الملف كله)
-//
-// تفاصيل الطلب (Bottom Sheet). لو الطلب Paid بيظهر فورم تسليم المشروع (لينك)،
-// ولو Delivered/Completed بيظهر لينك التسليم. الاستخدام:
-//   ContractDetailsSheet.show(context, cubit, item);
 
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import '../../cubit/purchase_request_cubit.dart';
 
 class ContractDetailsSheet extends StatefulWidget {
@@ -51,7 +46,7 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
       case 'delivered':
         return _amber;
       default:
-        return AppColors.inversePrimary;
+        return context.palette.accent;
     }
   }
 
@@ -82,6 +77,7 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final insets = MediaQuery.viewInsetsOf(context).bottom;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final fee = item['feeValue'] is num ? item['feeValue'] as num : null;
@@ -94,10 +90,10 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
       builder: (context, controller) {
         return Container(
           decoration: BoxDecoration(
-            color: AppColors.tertiaryContainer,
+            color: p.card,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(
-              top: BorderSide(color: AppColors.inversePrimary.withValues(alpha: 0.25)),
+              top: BorderSide(color: p.accent.withValues(alpha: 0.25)),
             ),
           ),
           child: ListView(
@@ -109,7 +105,7 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.outline.withValues(alpha: 0.5),
+                    color: p.border.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -122,27 +118,37 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
                     height: 48,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer.withValues(alpha: 0.7),
+                      color: p.headerStart.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.inversePrimary.withValues(alpha: 0.3)),
+                      border: Border.all(color: p.accent.withValues(alpha: 0.3)),
                     ),
-                    child: Text('${item['initials']}',
-                        style: const TextStyle(
-                            color: AppColors.inversePrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16)),
+                    child: Text(
+                      '${item['initials']}',
+                      style: TextStyle(
+                        color: p.accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${item['companyName']}',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        Text(
+                          '${item['companyName']}',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: p.text,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text('${item['companySubtitle']}',
-                            style: const TextStyle(
-                                fontSize: 12.5, color: AppColors.onTertiaryContainer)),
+                        Text(
+                          '${item['companySubtitle']}',
+                          style: TextStyle(fontSize: 12.5, color: p.muted),
+                        ),
                       ],
                     ),
                   ),
@@ -153,20 +159,25 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: _statusColor.withValues(alpha: 0.4)),
                     ),
-                    child: Text('${item['status']}',
-                        style: TextStyle(
-                            color: _statusColor, fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      '${item['status']}',
+                      style: TextStyle(
+                        color: _statusColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 18),
               _Steps(raw: _raw),
               const SizedBox(height: 18),
-              _box([
-                _row('Project', '${item['projectTitle']}'),
-                _row('Date', '${item['date']}'),
-                _row('Purchase price', '${item['purchasePrice']}'),
-                _row('Platform fee (10%)', fee == null ? '—' : '- ${_egp(fee)}'),
+              _box(context, [
+                _row(context, 'Project', '${item['projectTitle']}'),
+                _row(context, 'Date', '${item['date']}'),
+                _row(context, 'Purchase price', '${item['purchasePrice']}'),
+                _row(context, 'Platform fee (10%)', fee == null ? '—' : '- ${_egp(fee)}'),
               ]),
               const SizedBox(height: 12),
               Container(
@@ -180,17 +191,24 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
                   children: [
                     const Icon(Icons.payments_outlined, color: _green),
                     const SizedBox(width: 10),
-                    Text(_raw == 'completed' ? 'Paid out to you' : 'You will receive',
-                        style: const TextStyle(color: AppColors.onTertiaryContainer)),
+                    Text(
+                      _raw == 'completed' ? 'Paid out to you' : 'You will receive',
+                      style: TextStyle(color: p.muted),
+                    ),
                     const Spacer(),
-                    Text('${item['netReceive']}',
-                        style: const TextStyle(
-                            color: _green, fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text(
+                      '${item['netReceive']}',
+                      style: const TextStyle(
+                        color: _green,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 18),
-              if (_raw == 'paid') ..._deliverForm() else _deliveredInfo(),
+              if (_raw == 'paid') ..._deliverForm(context) else _deliveredInfo(context),
             ],
           ),
         );
@@ -198,61 +216,74 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
     );
   }
 
-  List<Widget> _deliverForm() => [
-        const Text('Deliver the project',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        const Text(
-          'Upload your source code and docs (GitHub, Google Drive...) and paste the share link. The admin checks it, then releases your payout.',
-          style: TextStyle(fontSize: 12.5, height: 1.4, color: AppColors.onTertiaryContainer),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _link,
-          enabled: !_busy,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
-            hintText: 'https://github.com/you/project  or a Drive link',
-            prefixIcon: Icon(Icons.link_rounded),
-          ),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 8),
-          Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12.5)),
-        ],
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 52,
-          child: FilledButton.icon(
-            onPressed: _busy ? null : _deliver,
-            icon: _busy
-                ? const SizedBox(
-                    width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Mark as delivered',
-                style: TextStyle(fontWeight: FontWeight.w700)),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.brandNavy,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
-        ),
-      ];
+  List<Widget> _deliverForm(BuildContext context) {
+    final p = context.palette;
 
-  Widget _deliveredInfo() {
+    return [
+      Text(
+        'Deliver the project',
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: p.text),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        'Upload your source code and docs (GitHub, Google Drive...) and paste the share link. The admin checks it, then releases your payout.',
+        style: TextStyle(fontSize: 12.5, height: 1.4, color: p.muted),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        controller: _link,
+        enabled: !_busy,
+        keyboardType: TextInputType.url,
+        decoration: const InputDecoration(
+          hintText: 'https://github.com/you/project  or a Drive link',
+          prefixIcon: Icon(Icons.link_rounded),
+        ),
+      ),
+      if (_error != null) ...[
+        const SizedBox(height: 8),
+        Text(_error!, style: TextStyle(color: p.error, fontSize: 12.5)),
+      ],
+      const SizedBox(height: 14),
+      SizedBox(
+        height: 52,
+        child: FilledButton.icon(
+          onPressed: _busy ? null : _deliver,
+          icon: _busy
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.send_rounded, size: 18),
+          label: const Text(
+            'Mark as delivered',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF142B4A),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _deliveredInfo(BuildContext context) {
+    final p = context.palette;
     final link = '${item['deliveryLink']}';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (link.isNotEmpty)
-          _box([_row('Delivery link', link)]),
+          _box(context, [_row(context, 'Delivery link', link)]),
         const SizedBox(height: 12),
         Text(
           _raw == 'completed'
               ? 'The admin approved the delivery and your payout was released.'
               : 'Waiting for the admin to review your delivery.',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.onTertiaryContainer),
+          style: TextStyle(fontSize: 12.5, color: p.muted),
         ),
         const SizedBox(height: 14),
         SizedBox(
@@ -260,8 +291,8 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
           child: OutlinedButton(
             onPressed: () => Navigator.pop(context),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.inversePrimary,
-              side: BorderSide(color: AppColors.inversePrimary.withValues(alpha: 0.4)),
+              foregroundColor: p.accent,
+              side: BorderSide(color: p.accent.withValues(alpha: 0.4)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: const Text('Close'),
@@ -271,33 +302,49 @@ class _ContractDetailsSheetState extends State<ContractDetailsSheet> {
     );
   }
 
-  Widget _box(List<Widget> children) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.tertiary.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.outline.withValues(alpha: 0.2)),
-        ),
-        child: Column(children: children),
-      );
+  Widget _box(BuildContext context, List<Widget> children) {
+    final p = context.palette;
 
-  Widget _row(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Text(label,
-                style: const TextStyle(fontSize: 13.5, color: AppColors.onTertiaryContainer)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(value,
-                  textAlign: TextAlign.end,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: p.bg.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.border.withValues(alpha: 0.2)),
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _row(BuildContext context, String label, String value) {
+    final p = context.palette;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontSize: 13.5, color: p.muted),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: p.text,
+              ),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Steps extends StatelessWidget {
@@ -306,6 +353,7 @@ class _Steps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     const labels = ['Paid', 'Delivered', 'Completed'];
     final current = raw == 'completed' ? 2 : raw == 'delivered' ? 1 : 0;
 
@@ -320,25 +368,28 @@ class _Steps extends StatelessWidget {
                   height: 26,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: i <= current
-                        ? const Color(0xFF34D399)
-                        : AppColors.tertiary,
+                    color: i <= current ? const Color(0xFF34D399) : p.bg,
                     border: Border.all(
                       color: i <= current
                           ? const Color(0xFF34D399)
-                          : AppColors.outline.withValues(alpha: 0.4),
+                          : p.border.withValues(alpha: 0.4),
                     ),
                   ),
-                  child: Icon(Icons.check_rounded,
-                      size: 16,
-                      color: i <= current ? AppColors.tertiary : Colors.transparent),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: i <= current ? p.bg : Colors.transparent,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                Text(labels[i],
-                    style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
-                        color: i <= current ? Colors.white : AppColors.onTertiaryContainer)),
+                Text(
+                  labels[i],
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
+                    color: i <= current ? p.text : p.muted,
+                  ),
+                ),
               ],
             ),
           ),

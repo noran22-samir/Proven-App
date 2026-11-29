@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'admin_ui.dart';
 
 class AdminProjectCard extends StatelessWidget {
@@ -10,6 +12,8 @@ class AdminProjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     String s(String k) => (project[k] ?? '').toString().trim();
     final status = s('status');
     final color = adminStatusColor(status);
@@ -33,11 +37,14 @@ class AdminProjectCard extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer.withValues(alpha: 0.7),
+                      color: palette.headerStart.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(13),
                     ),
-                    child: Icon(adminIcon(s('category')),
-                        color: AppColors.inversePrimary, size: 22),
+                    child: Icon(
+                      adminIcon(s('category')),
+                      color: palette.accent,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -48,17 +55,21 @@ class AdminProjectCard extends StatelessWidget {
                           s('title'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: palette.text,
+                          ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           'By ${s('ownerName').isEmpty ? 'Creator' : s('ownerName')}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.onTertiaryContainer),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: palette.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -73,7 +84,10 @@ class AdminProjectCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Divider(height: 1, color: AppColors.outline.withValues(alpha: 0.2)),
+              Divider(
+                height: 1,
+                color: palette.border.withValues(alpha: 0.2),
+              ),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -82,21 +96,31 @@ class AdminProjectCard extends StatelessWidget {
                       '${s('category')} · ${adminDate(project['createdAt'])}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.onTertiaryContainer),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: palette.muted,
+                      ),
                     ),
                   ),
                   const Spacer(),
+                  const Text(
+                    '',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   Text(
                     adminMoney(project['price']),
                     style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: adminGold),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: adminGold,
+                    ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.chevron_right_rounded,
-                      size: 20, color: AppColors.onTertiaryContainer),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: palette.muted,
+                  ),
                 ],
               ),
             ],

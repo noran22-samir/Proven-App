@@ -1,7 +1,7 @@
-// المسار: lib/features/creator/my_project/presentation/widgets/project_card.dart   (بدّل الملف كله)
+
 import 'package:flutter/material.dart';
 import 'package:proven/features/projects/project_cover.dart';
-import '../../../../../core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 
 class ProjectCard extends StatelessWidget {
   final String title;
@@ -39,13 +39,15 @@ class ProjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.tertiaryContainer.withValues(alpha: 0.45),
+        color: p.card.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
+        border: Border.all(color: p.border.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,9 +61,9 @@ class ProjectCard extends StatelessWidget {
                 height: 76,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: AppColors.tertiary.withValues(alpha: 0.85),
+                  color: p.bg.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                  border: Border.all(color: p.border.withValues(alpha: 0.15)),
                 ),
                 child: ProjectCover(url: imageUrl, icon: coverIcon, thumbWidth: 300),
               ),
@@ -76,8 +78,8 @@ class ProjectCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.text,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
@@ -126,17 +128,18 @@ class ProjectCard extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryContainer.withValues(alpha: 0.6),
+                              color: p.headerStart.withValues(alpha: 0.6),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                  color: AppColors.inversePrimary.withValues(alpha: 0.3)),
+                                color: p.accent.withValues(alpha: 0.3),
+                              ),
                             ),
                             child: Text(
                               category,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.inversePrimary,
+                              style: TextStyle(
+                                color: p.accent,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -146,8 +149,8 @@ class ProjectCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           price,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.text,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -166,7 +169,7 @@ class ProjectCard extends StatelessWidget {
               Text(
                 subText,
                 style: TextStyle(
-                  color: subTextColor ?? AppColors.onTertiaryContainer,
+                  color: subTextColor ?? p.muted,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -176,8 +179,7 @@ class ProjectCard extends StatelessWidget {
                   IconButton(
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
-                    icon: const Icon(Icons.edit_outlined,
-                        color: AppColors.inversePrimary, size: 18),
+                    icon: Icon(Icons.edit_outlined, color: p.accent, size: 18),
                     onPressed: onEdit,
                   ),
                   const SizedBox(width: 8),
@@ -196,7 +198,7 @@ class ProjectCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.tertiary.withValues(alpha: 0.9),
+                color: p.bg.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
               ),
@@ -206,8 +208,11 @@ class ProjectCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          color: Colors.redAccent, size: 16),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: Colors.redAccent,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -226,12 +231,13 @@ class ProjectCard extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.tertiaryContainer,
-                        foregroundColor: AppColors.inversePrimary,
+                        backgroundColor: p.card,
+                        foregroundColor: p.accent,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           side: BorderSide(
-                              color: AppColors.inversePrimary.withValues(alpha: 0.3)),
+                            color: p.accent.withValues(alpha: 0.3),
+                          ),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 10),

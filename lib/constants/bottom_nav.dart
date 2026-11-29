@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/user_bottom_nav.dart';
 
 class FixedBottomNavBar extends StatelessWidget {
@@ -17,15 +17,18 @@ class FixedBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.tertiary,
+        color: p.card,
         border: Border(
-          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.25)),
+          top: BorderSide(color: p.border.withValues(alpha: 0.25)),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
             blurRadius: 18,
             offset: const Offset(0, -4),
           ),
@@ -68,11 +71,10 @@ class _NavItem extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static const _gold = Color(0xFFF2B84B);
-
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : AppColors.onTertiaryContainer;
+    final p = context.palette;
+    final color = selected ? p.text : p.muted;
 
     return Semantics(
       button: true,
@@ -88,7 +90,7 @@ class _NavItem extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.inversePrimary.withValues(alpha: 0.10)
+                ? p.accent.withValues(alpha: 0.10)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
@@ -101,9 +103,9 @@ class _NavItem extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 width: selected ? 20 : 0,
                 height: 3,
-                decoration: const BoxDecoration(
-                  color: _gold,
-                  borderRadius: BorderRadius.vertical(
+                decoration: BoxDecoration(
+                  color: p.gold,
+                  borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(3),
                   ),
                 ),
@@ -116,7 +118,7 @@ class _NavItem extends StatelessWidget {
                 child: Icon(
                   selected ? item.activeIcon : item.icon,
                   size: 24,
-                  color: selected ? AppColors.inversePrimary : color,
+                  color: selected ? p.accent : color,
                 ),
               ),
               const SizedBox(height: 3),

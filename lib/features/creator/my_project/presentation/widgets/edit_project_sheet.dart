@@ -1,10 +1,7 @@
-// المسار: lib/features/creator/my_project/presentation/widgets/edit_project_sheet.dart   (ملف جديد)
-//
-// شاشة تعديل المشروع (Bottom Sheet): عنوان، وصف، تصنيف (قائمة + Other)، سعر، تقنيات.
-// بتستخدم نفس حقول Add Project. الحفظ بيبعت المشروع للمراجعة تاني.
 
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/features/creator/Add Project/project_form_fields.dart';
 import '../../cubit/my_project_cubit.dart';
 
@@ -19,7 +16,7 @@ class EditProjectSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.tertiaryContainer,
+      backgroundColor: context.palette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -120,14 +117,17 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
     }
   }
 
-  Widget _label(String t) => Padding(
+  Widget _label(BuildContext context, String t) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(t,
-            style: const TextStyle(fontSize: 13, color: AppColors.onTertiaryContainer)),
+        child: Text(
+          t,
+          style: TextStyle(fontSize: 13, color: context.palette.muted),
+        ),
       );
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final insets = MediaQuery.viewInsetsOf(context).bottom;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
 
@@ -142,40 +142,56 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.outline.withValues(alpha: 0.5),
+                  color: p.border.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Edit project',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              'Edit project',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: p.text,
+              ),
+            ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFF1C65D).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFF1C65D).withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: const Color(0xFFF1C65D).withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFF1C65D)),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: Color(0xFFF1C65D),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _isLive
                           ? 'This project is live. Saving changes hides it from the market until the admin approves it again.'
                           : 'Saving sends the project to the admin for review.',
-                      style: const TextStyle(fontSize: 12.5, height: 1.4),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: p.text,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            _label('Title'),
+            _label(context, 'Title'),
             TextField(
               controller: _title,
               enabled: !_saving,
@@ -184,7 +200,7 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
               decoration: const InputDecoration(counterText: ''),
             ),
             const SizedBox(height: 14),
-            _label('Description'),
+            _label(context, 'Description'),
             TextField(
               controller: _description,
               enabled: !_saving,
@@ -193,7 +209,7 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
               decoration: const InputDecoration(counterText: ''),
             ),
             const SizedBox(height: 14),
-            _label('Category'),
+            _label(context, 'Category'),
             CategoryDropdown(
               value: _category,
               enabled: !_saving,
@@ -213,23 +229,23 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
               ),
             ],
             const SizedBox(height: 14),
-            _label('Price'),
+            _label(context, 'Price'),
             PriceInput(controller: _price, enabled: !_saving),
             const SizedBox(height: 14),
-            _label('Tech stack (comma separated)'),
+            _label(context, 'Tech stack (comma separated)'),
             TextField(
               controller: _tech,
               enabled: !_saving,
               decoration: const InputDecoration(hintText: 'Flutter, Firebase'),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Images and links can not be changed here yet.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.onTertiaryContainer),
+              style: TextStyle(fontSize: 11.5, color: p.muted),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80))),
+              Text(_error!, style: TextStyle(color: p.error)),
             ],
             const SizedBox(height: 16),
             SizedBox(
@@ -240,7 +256,9 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.brandNavy,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 child: _saving
                     ? const SizedBox(
@@ -248,8 +266,10 @@ class _EditProjectSheetState extends State<EditProjectSheet> {
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       )
-                    : const Text('Save & send for review',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    : const Text(
+                        'Save & send for review',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
               ),
             ),
           ],
