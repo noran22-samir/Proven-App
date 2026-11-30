@@ -5,6 +5,7 @@ import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/core/theme/app_ui.dart';
 import 'package:proven/features/orders/orders_repository.dart';
 import 'package:proven/features/projects/projects_repository.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 class CompanyOrdersScreen extends StatefulWidget {
   const CompanyOrdersScreen({super.key});
@@ -14,12 +15,13 @@ class CompanyOrdersScreen extends StatefulWidget {
 }
 
 class _CompanyOrdersScreenState extends State<CompanyOrdersScreen> {
-  late final Stream<List<Map<String, dynamic>>> _stream =
-      OrdersRepository().companyOrders();
+  late final Stream<List<Map<String, dynamic>>> _stream = OrdersRepository()
+      .companyOrders();
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: SafeArea(
         child: StreamBuilder<List<Map<String, dynamic>>>(
@@ -45,9 +47,12 @@ class _CompanyOrdersScreenState extends State<CompanyOrdersScreen> {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'My Orders',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                    Text(
+                      l10n.myOrders,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Container(
@@ -71,21 +76,18 @@ class _CompanyOrdersScreenState extends State<CompanyOrdersScreen> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'Track your purchases and deliveries',
-                  style: TextStyle(color: p.muted),
-                ),
+                Text(l10n.trackPurchases, style: TextStyle(color: p.muted)),
                 const SizedBox(height: 16),
                 if (orders.isNotEmpty) ...[
                   _summary(orders.length, spent),
                   const SizedBox(height: 16),
                 ],
                 if (orders.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 80),
                     child: _Notice(
                       icon: Icons.receipt_long_outlined,
-                      text: 'No orders yet.\nBuy a project from the Market.',
+                      text: l10n.noOrders,
                     ),
                   )
                 else
@@ -100,6 +102,7 @@ class _CompanyOrdersScreenState extends State<CompanyOrdersScreen> {
 
   Widget _summary(int count, num spent) {
     final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: appCard(context, radius: 20),
@@ -110,10 +113,16 @@ class _CompanyOrdersScreenState extends State<CompanyOrdersScreen> {
               children: [
                 Text(
                   '$count',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Text('Orders', style: TextStyle(fontSize: 12, color: p.muted)),
+                Text(
+                  l10n.orders,
+                  style: TextStyle(fontSize: 12, color: p.muted),
+                ),
               ],
             ),
           ),
@@ -134,7 +143,10 @@ class _CompanyOrdersScreenState extends State<CompanyOrdersScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text('Total spent', style: TextStyle(fontSize: 12, color: p.muted)),
+                Text(
+                  l10n.totalSpent,
+                  style: TextStyle(fontSize: 12, color: p.muted),
+                ),
               ],
             ),
           ),
@@ -149,8 +161,18 @@ class _OrderCard extends StatelessWidget {
   final Map<String, dynamic> order;
 
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   String _date(dynamic ts) {
@@ -162,6 +184,7 @@ class _OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     String s(String k) => (order[k] ?? '').toString().trim();
     final status = s('status');
     final price = order['price'] is num ? order['price'] as num : 0;
@@ -169,11 +192,19 @@ class _OrderCard extends StatelessWidget {
     final (Color color, String label, String hint) = switch (status) {
       'delivered' => (
         p.accent,
-        'Delivered',
+        l10n.delivered,
         'The creator delivered your project. Waiting for admin confirmation.',
       ),
-      'completed' => (p.success, 'Completed', 'Order completed. Enjoy your project!'),
-      _ => (p.gold, 'Paid', 'Payment is held in escrow until the creator delivers.'),
+      'completed' => (
+        p.success,
+        l10n.completed,
+        'Order completed. Enjoy your project!',
+      ),
+      _ => (
+        p.gold,
+        l10n.paid,
+        'Payment is held in escrow until the creator delivers.',
+      ),
     };
 
     return Container(
@@ -190,12 +221,18 @@ class _OrderCard extends StatelessWidget {
                   s('projectTitle'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
@@ -214,13 +251,13 @@ class _OrderCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'By ${s('creatorName').isEmpty ? 'Creator' : s('creatorName')} · ${_date(order['createdAt'])}',
+            'By ${s('creatorName').isEmpty ? l10n.creator : s('creatorName')} · ${_date(order['createdAt'])}',
             style: TextStyle(fontSize: 12.5, color: p.muted),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Text('Paid', style: TextStyle(color: p.muted)),
+              Text(l10n.paid, style: TextStyle(color: p.muted)),
               const Spacer(),
               Text(
                 ProjectsRepository.egp(price),
@@ -233,7 +270,10 @@ class _OrderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(hint, style: TextStyle(fontSize: 12.5, height: 1.4, color: p.muted)),
+          Text(
+            hint,
+            style: TextStyle(fontSize: 12.5, height: 1.4, color: p.muted),
+          ),
           if (s('deliveryLink').isNotEmpty) ...[
             const SizedBox(height: 12),
             Container(
@@ -256,13 +296,13 @@ class _OrderCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Copy delivery link',
+                    tooltip: l10n.copyDeliveryLink,
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     color: p.accent,
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: s('deliveryLink')));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Delivery link copied')),
+                        SnackBar(content: Text(l10n.deliveryLinkCopied)),
                       );
                     },
                   ),
@@ -305,7 +345,11 @@ class _Notice extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: p.muted),
             const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: TextStyle(color: p.muted)),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: p.muted),
+            ),
           ],
         ),
       ),

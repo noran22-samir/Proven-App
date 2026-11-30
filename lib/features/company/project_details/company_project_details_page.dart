@@ -7,6 +7,7 @@ import 'package:proven/core/theme/colors.dart';
 import 'package:proven/features/company/checkout/checkout_page.dart';
 import 'package:proven/features/orders/orders_repository.dart';
 import 'package:proven/features/projects/projects_repository.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 class _Loaded {
   const _Loaded(this.project, this.purchased);
@@ -53,7 +54,12 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
     _future = _load();
   });
 
-  Future<void> _buy(String title, num price, String ownerName, String imageUrl) {
+  Future<void> _buy(
+    String title,
+    num price,
+    String ownerName,
+    String imageUrl,
+  ) {
     return Navigator.of(context).push(
       MaterialPageRoute(
         builder: (checkoutContext) => CheckoutScreen(
@@ -94,8 +100,9 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Project details')),
+      appBar: AppBar(title: Text(l10n.projectDetails)),
       body: FutureBuilder<_Loaded>(
         future: _future,
         builder: (context, snap) {
@@ -119,6 +126,7 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
 
   Widget _content(Map<String, dynamic> proj, bool purchased) {
     final pal = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     String s(String k) => (proj[k] ?? '').toString().trim();
     final price = proj['price'] is num ? proj['price'] as num : 0;
     final images = proj['images'] is List ? proj['images'] as List : const [];
@@ -149,12 +157,19 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               const SizedBox(height: 12),
               Text(
                 title,
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(Icons.person_outline_rounded, size: 16, color: pal.muted),
+                  Icon(
+                    Icons.person_outline_rounded,
+                    size: 16,
+                    color: pal.muted,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'By ${s('ownerName').isEmpty ? 'Creator' : s('ownerName')}',
@@ -220,7 +235,7 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               ),
               const SizedBox(height: 12),
               _Box(
-                title: 'Description',
+                title: l10n.description,
                 child: Text(
                   s('description').isEmpty ? '—' : s('description'),
                   style: TextStyle(
@@ -232,7 +247,7 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               if (tech.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _Box(
-                  title: 'Tech stack',
+                  title: l10n.techStack,
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -242,19 +257,19 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               ],
               const SizedBox(height: 12),
               _Box(
-                title: 'Links',
+                title: l10n.links,
                 child: Column(
                   children: [
                     _LinkRow(
                       icon: Icons.play_circle_outline_rounded,
-                      label: 'Live demo',
+                      label: l10n.liveDemo,
                       url: s('demoLink'),
                       emptyText: 'No demo link',
                     ),
                     const Divider(height: 20),
                     _LinkRow(
                       icon: Icons.code_rounded,
-                      label: 'Source code',
+                      label: l10n.sourceCode,
                       url: purchased ? s('githubLink') : '',
                       emptyText: purchased
                           ? 'No source link'
@@ -286,6 +301,7 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
     String imageUrl,
   ) {
     final pal = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
@@ -308,7 +324,7 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
                           widget.onViewOrders!();
                         },
                   icon: Icon(Icons.check_circle_rounded, color: pal.success),
-                  label: const Text('Purchased · View my orders'),
+                  label: Text(l10n.purchasedViewOrders),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: pal.success,
                     side: BorderSide(color: pal.success.withValues(alpha: 0.5)),
@@ -467,7 +483,11 @@ class _LinkRow extends StatelessWidget {
     final has = url.isNotEmpty;
     return Row(
       children: [
-        Icon(locked ? Icons.lock_outline_rounded : icon, size: 20, color: pal.accent),
+        Icon(
+          locked ? Icons.lock_outline_rounded : icon,
+          size: 20,
+          color: pal.accent,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -525,7 +545,11 @@ class _Notice extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: pal.muted),
             const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: TextStyle(color: pal.muted)),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: pal.muted),
+            ),
             const SizedBox(height: 12),
             TextButton(onPressed: onRetry, child: const Text('Try again')),
           ],

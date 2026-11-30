@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:proven/features/auth/auth_widgets.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 // Step 2 of 3: the user must open the link we emailed before continuing.
 // The screen checks by itself every few seconds, and has a manual button too.
@@ -129,6 +130,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AuthColors.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return AuthShell(
       showBack: false,
@@ -136,7 +138,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Verify your email',
+            l10n.verifyEmail,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -145,7 +147,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Step 2 of 3 · Confirm your email',
+            l10n.verifyEmailStep,
             style: TextStyle(fontSize: 15, color: c.secondaryText),
           ),
           const SizedBox(height: 24),
@@ -171,21 +173,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             TextSpan(
               style: TextStyle(fontSize: 15, height: 1.5, color: c.text),
               children: [
-                const TextSpan(text: 'We sent a verification link to '),
+                TextSpan(text: '${l10n.verificationSent} '),
                 TextSpan(
                   text: widget.email,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const TextSpan(
-                  text: '. Open it, then come back here. '
-                      'This page updates by itself.',
-                ),
+                TextSpan(text: ' ${l10n.openLinkInstruction}'),
               ],
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            "Can't find it? Check your spam folder.",
+            l10n.spamCheck,
             style: TextStyle(fontSize: 13, color: c.secondaryText),
           ),
           const SizedBox(height: 20),
@@ -196,7 +195,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           ],
 
           AuthPrimaryButton(
-            label: "I've verified my email",
+            label: l10n.iveVerified,
             onPressed: _busy ? null : () => _check(),
             isLoading: _busy,
           ),
@@ -206,7 +205,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             child: TextButton(
               onPressed: (_busy || _cooldown > 0) ? null : _resend,
               child: Text(
-                _cooldown > 0 ? 'Resend email in ${_cooldown}s' : 'Resend email',
+                _cooldown > 0
+                    ? '${l10n.resendEmailIn} ${_cooldown}s'
+                    : l10n.resendEmail,
                 style: TextStyle(fontWeight: FontWeight.w600, color: c.accent),
               ),
             ),
@@ -215,7 +216,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             child: TextButton(
               onPressed: _busy ? null : widget.onChangeEmail,
               child: Text(
-                'Wrong email? Use a different one',
+                l10n.wrongEmail,
                 style: TextStyle(color: c.secondaryText),
               ),
             ),

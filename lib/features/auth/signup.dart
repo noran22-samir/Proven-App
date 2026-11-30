@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:proven/features/auth/auth_widgets.dart';
 import 'package:proven/features/auth/role_selection_screen.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 enum Gender { male, female }
 
@@ -73,7 +74,8 @@ class SignUpScreen extends StatefulWidget {
   });
 
   final UserRole role; // chosen in the role selection screen
-  final ValueChanged<AccountData> onSubmit; // form is valid and "Continue" tapped
+  final ValueChanged<AccountData>
+  onSubmit; // form is valid and "Continue" tapped
   final VoidCallback onGoogle; // "Sign up with Google" tapped
   final VoidCallback onLogin; // "Login" link at the bottom
   final VoidCallback onBack; // back arrow
@@ -106,23 +108,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   String? _validateEmail(String? value) {
+    final l10n = AppLocalizations.of(context)!;
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required';
+    if (email.isEmpty) return l10n.emailRequired;
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'Enter a valid email';
+      return l10n.validEmailRequired;
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
-    if (value.length < 8) return 'Password must be at least 8 characters';
+    final l10n = AppLocalizations.of(context)!;
+    if (value == null || value.isEmpty) return l10n.passwordRequired;
+    if (value.length < 8) return l10n.passwordMinLength;
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
-    if (value == null || value.isEmpty) return 'Please confirm your password';
-    if (value != _passwordController.text) return 'Passwords do not match';
+    final l10n = AppLocalizations.of(context)!;
+    if (value == null || value.isEmpty) return l10n.confirmPasswordRequired;
+    if (value != _passwordController.text) return l10n.passwordsDoNotMatch;
     return null;
   }
 
@@ -157,6 +162,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AuthColors.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return AuthShell(
       onBack: widget.isLoading ? null : widget.onBack,
@@ -164,7 +170,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Create account',
+            l10n.createAccount,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -173,11 +179,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Step 1 of 3 · Your account',
+            l10n.signUpStep,
             style: TextStyle(fontSize: 15, color: c.secondaryText),
           ),
           const SizedBox(height: 14),
-          AuthRoleChip(role: widget.role, prefix: 'Signing up as'),
+          AuthRoleChip(role: widget.role, prefix: l10n.signingUpAs),
           const SizedBox(height: 20),
 
           Form(
@@ -187,7 +193,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AuthTextField(
-                  label: 'Email',
+                  label: l10n.email,
                   hint: 'name@example.com',
                   icon: Icons.mail_outline_rounded,
                   controller: _emailController,
@@ -198,8 +204,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
-                  label: 'Password',
-                  hint: 'At least 8 characters',
+                  label: l10n.password,
+                  hint: l10n.passwordHintSignup,
                   icon: Icons.lock_outline_rounded,
                   controller: _passwordController,
                   validator: _validatePassword,
@@ -214,8 +220,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
-                  label: 'Confirm Password',
-                  hint: 'Re-enter your password',
+                  label: l10n.confirmPassword,
+                  hint: l10n.confirmPasswordHint,
                   icon: Icons.lock_outline_rounded,
                   controller: _confirmPasswordController,
                   validator: _validateConfirmPassword,
@@ -248,7 +254,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ],
 
           AuthPrimaryButton(
-            label: 'Continue',
+            label: l10n.continueButton,
             onPressed: widget.isLoading ? null : _submit,
             isLoading: widget.isLoading && !widget.isGoogleLoading,
           ),
@@ -256,7 +262,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           const AuthDivider(),
           const SizedBox(height: 16),
           AuthGoogleButton(
-            label: 'Sign up with Google',
+            label: l10n.signUpWithGoogle,
             onPressed: widget.isLoading ? null : widget.onGoogle,
             isLoading: widget.isGoogleLoading,
           ),
@@ -267,13 +273,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Already have an account?',
+                l10n.alreadyHaveAccount,
                 style: TextStyle(color: c.secondaryText),
               ),
               TextButton(
                 onPressed: widget.isLoading ? null : widget.onLogin,
                 child: Text(
-                  'Login',
+                  l10n.login,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: c.accent,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:proven/features/auth/auth_widgets.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 // what the user typed (the role is read from Firestore after login)
 class LoginData {
@@ -50,16 +51,18 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String? _validateEmail(String? value) {
+    final l10n = AppLocalizations.of(context)!;
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required';
+    if (email.isEmpty) return l10n.emailRequired;
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'Enter a valid email';
+      return l10n.validEmailRequired;
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
+    final l10n = AppLocalizations.of(context)!;
+    if (value == null || value.isEmpty) return l10n.passwordRequired;
     return null;
   }
 
@@ -79,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AuthColors.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return AuthShell(
       onBack: widget.isLoading ? null : widget.onBack,
@@ -87,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Welcome back',
+            l10n.welcomeBack,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -96,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Sign in to continue',
+            l10n.signInToContinue,
             style: TextStyle(fontSize: 15, color: c.secondaryText),
           ),
           const SizedBox(height: 24),
@@ -105,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               children: [
                 AuthTextField(
-                  label: 'Email',
+                  label: l10n.email,
                   hint: 'name@example.com',
                   icon: Icons.mail_outline_rounded,
                   controller: _emailController,
@@ -116,8 +120,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
-                  label: 'Password',
-                  hint: 'Enter your password',
+                  label: l10n.password,
+                  hint: l10n.passwordHint,
                   icon: Icons.lock_outline_rounded,
                   controller: _passwordController,
                   validator: _validatePassword,
@@ -147,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ? null
                   : () => widget.onForgotPassword(_emailController.text.trim()),
               child: Text(
-                'Forgot password?',
+                l10n.forgotPassword,
                 style: TextStyle(fontWeight: FontWeight.w600, color: c.accent),
               ),
             ),
@@ -157,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 12),
           ],
           AuthPrimaryButton(
-            label: 'Login',
+            label: l10n.login,
             onPressed: widget.isLoading ? null : _submit,
             isLoading: widget.isLoading && !widget.isGoogleLoading,
           ),
@@ -165,7 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const AuthDivider(),
           const SizedBox(height: 16),
           AuthGoogleButton(
-            label: 'Continue with Google',
+            label: l10n.continueWithGoogle,
             onPressed: widget.isLoading ? null : widget.onGoogle,
             isLoading: widget.isGoogleLoading,
           ),
@@ -173,15 +177,15 @@ class _LoginScreenState extends State<LoginScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                "Don't have an account?",
-                style: TextStyle(color: c.secondaryText),
-              ),
+              Text(l10n.noAccount, style: TextStyle(color: c.secondaryText)),
               TextButton(
                 onPressed: widget.isLoading ? null : widget.onSignUp,
                 child: Text(
                   'Sign Up',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: c.accent),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: c.accent,
+                  ),
                 ),
               ),
             ],

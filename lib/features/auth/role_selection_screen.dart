@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:proven/core/theme/colors.dart';
 import 'package:proven/features/auth/auth_widgets.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 // admin stays in the enum because the role is read from Firestore,
 // but it is not shown here (admins use the normal login)
@@ -34,9 +35,11 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AuthColors.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final heroHeight = MediaQuery.sizeOf(context).height * 0.22;
-    final roleName =
-        _selectedRole == UserRole.creator ? 'Creator' : 'Company';
+    final roleName = _selectedRole == UserRole.creator
+        ? l10n.creator
+        : l10n.company;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -72,7 +75,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Who are you?',
+                                  l10n.whoAreYou,
                                   style: TextStyle(
                                     fontSize: 28,
                                     fontWeight: FontWeight.bold,
@@ -81,7 +84,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Choose how you will use Proven',
+                                  l10n.chooseHowToUse,
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: c.secondaryText,
@@ -102,12 +105,11 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                     offset: 40,
                                     child: _RoleCard(
                                       icon: Icons.code_rounded,
-                                      title: 'Creator',
-                                      description:
-                                          'I sell my graduation projects',
-                                      features: const [
-                                        'Showcase your project',
-                                        'Get matched by AI',
+                                      title: l10n.creator,
+                                      description: l10n.creatorDescription,
+                                      features: [
+                                        l10n.showcaseProject,
+                                        l10n.matchedByAi,
                                       ],
                                       isSelected:
                                           _selectedRole == UserRole.creator,
@@ -122,12 +124,11 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                     offset: 40,
                                     child: _RoleCard(
                                       icon: Icons.apartment_rounded,
-                                      title: 'Company',
-                                      description:
-                                          "I'm looking to buy ready projects",
-                                      features: const [
-                                        'Browse ready projects',
-                                        'Find talent that is proven',
+                                      title: l10n.company,
+                                      description: l10n.companyDescription,
+                                      features: [
+                                        l10n.browseReadyProjects,
+                                        l10n.findProvenTalent,
                                       ],
                                       isSelected:
                                           _selectedRole == UserRole.company,
@@ -146,7 +147,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 AuthPrimaryButton(
-                                  label: 'Continue as $roleName',
+                                  label: '${l10n.continueAs} $roleName',
                                   onPressed: () =>
                                       widget.onCreateAccount(_selectedRole),
                                 ),
@@ -154,7 +155,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 TextButton(
                                   onPressed: widget.onLogin,
                                   child: Text(
-                                    'I already have an account',
+                                    l10n.alreadyHaveAccount,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: c.accent,
@@ -202,7 +203,9 @@ class _RoleCard extends StatelessWidget {
     final fg = isSelected
         ? (c.isDark ? AppColors.borderOutline : Colors.white)
         : c.text;
-    final fgSecondary = isSelected ? fg.withValues(alpha: 0.8) : c.secondaryText;
+    final fgSecondary = isSelected
+        ? fg.withValues(alpha: 0.8)
+        : c.secondaryText;
 
     return GestureDetector(
       onTap: onTap,
@@ -309,7 +312,11 @@ class _RoleCard extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [titleText, const SizedBox(height: 2), descText],
+                      children: [
+                        titleText,
+                        const SizedBox(height: 2),
+                        descText,
+                      ],
                     ),
                   ),
                   badge,

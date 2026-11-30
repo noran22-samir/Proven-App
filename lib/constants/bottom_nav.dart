@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/user_bottom_nav.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 class FixedBottomNavBar extends StatelessWidget {
   const FixedBottomNavBar({
@@ -15,9 +16,31 @@ class FixedBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<BottomNavModel> items;
 
+  static String _localizedTitle(AppLocalizations l10n, String title) {
+    switch (title) {
+      case 'Market':
+        return l10n.market;
+      case 'Matchmaker':
+        return l10n.matchmaker;
+      case 'Orders':
+        return l10n.orders;
+      case 'Profile':
+        return l10n.profile;
+      case 'Projects':
+        return l10n.projects;
+      case 'Add':
+        return l10n.add;
+      case 'Requests':
+        return l10n.requests;
+      default:
+        return title;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return DecoratedBox(
@@ -44,6 +67,7 @@ class FixedBottomNavBar extends StatelessWidget {
                 Expanded(
                   child: _NavItem(
                     item: items[i],
+                    title: _localizedTitle(l10n, items[i].title),
                     selected: i == currentIndex,
                     onTap: () {
                       if (i == currentIndex) return;
@@ -63,11 +87,13 @@ class FixedBottomNavBar extends StatelessWidget {
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.item,
+    required this.title,
     required this.selected,
     required this.onTap,
   });
 
   final BottomNavModel item;
+  final String title;
   final bool selected;
   final VoidCallback onTap;
 
@@ -79,7 +105,7 @@ class _NavItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: item.title,
+      label: title,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -123,7 +149,7 @@ class _NavItem extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                item.title,
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

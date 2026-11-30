@@ -6,6 +6,8 @@ import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/core/theme/colors.dart';
 import 'package:proven/core/theme/theme_cubit.dart';
 import 'package:proven/features/profile/profile_service.dart';
+import 'package:proven/core/localization/locale_cubit.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 String _fmt(num n) => n.round().toString().replaceAllMapped(
   RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -63,6 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _content(Map<String, dynamic> data) {
     final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     String s(String k) => (data[k] ?? '').toString().trim();
 
     final role = s('role');
@@ -109,14 +112,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Row(
           children: [
-            const Text(
-              'Profile',
+            Text(
+              l10n.profile,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
             _RoundIconButton(
               icon: Icons.edit_outlined,
-              tooltip: 'Edit profile',
+              tooltip: l10n.editProfile,
               onTap: () => _edit(data, isCreator),
             ),
           ],
@@ -133,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _statsCard(isCreator),
         const SizedBox(height: 18),
         _Card(
-          title: isCreator ? 'About me' : 'About the company',
+          title: isCreator ? l10n.aboutMe : l10n.aboutCompany,
           child: Text(
             about.isEmpty
                 ? (isCreator
@@ -143,15 +146,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(
               fontSize: 14,
               height: 1.55,
-              color: about.isEmpty
-                  ? p.muted
-                  : p.text.withValues(alpha: 0.88),
+              color: about.isEmpty ? p.muted : p.text.withValues(alpha: 0.88),
             ),
           ),
         ),
         const SizedBox(height: 12),
         _Card(
-          title: 'Details',
+          title: l10n.details,
           child: Column(
             children: [
               for (var i = 0; i < details.length; i++) ...[
@@ -164,18 +165,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 12),
         _Card(
-          title: 'Preferences',
+          title: l10n.preferences,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _PrefLabel('Appearance'),
+              _PrefLabel(l10n.appearance),
               const SizedBox(height: 8),
               BlocBuilder<ThemeCubit, ThemeMode>(
                 builder: (context, mode) => _Segmented(
-                  options: const ['Light', 'Dark', 'System'],
+                  options: [l10n.light, l10n.dark, l10n.system],
                   index: _modes.indexOf(mode),
                   onChanged: (i) =>
                       context.read<ThemeCubit>().setTheme(_modes[i]),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _PrefLabel(l10n.language),
+              const SizedBox(height: 8),
+              BlocBuilder<LocaleCubit, Locale>(
+                builder: (context, locale) => _Segmented(
+                  options: [l10n.english, l10n.arabic],
+                  index: locale.languageCode == 'ar' ? 1 : 0,
+                  onChanged: (i) => context.read<LocaleCubit>().setLocale(
+                    Locale(i == 1 ? 'ar' : 'en'),
+                  ),
                 ),
               ),
             ],
@@ -187,7 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: OutlinedButton.icon(
             onPressed: _confirmLogout,
             icon: const Icon(Icons.logout_rounded, size: 20),
-            label: const Text(
+            label: Text(
               'Log out',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
@@ -241,26 +254,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _EditSheet(data: data, isCreator: isCreator, service: _service),
     );
     if (saved == true && mounted) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
+      ).showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
     }
   }
 
   Future<void> _confirmLogout() async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need to sign in again to use Proven.'),
+        title: Text(l10n.logoutQuestion),
+        content: Text(l10n.logoutConfirmation),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Log out', style: TextStyle(color: ctx.palette.error)),
+            child: Text(
+              l10n.logOut,
+              style: TextStyle(color: ctx.palette.error),
+            ),
           ),
         ],
       ),
@@ -330,7 +348,10 @@ class _HeaderCard extends StatelessWidget {
               color: p.bg,
               border: Border.all(color: p.gold, width: 2),
               boxShadow: [
-                BoxShadow(color: p.gold.withValues(alpha: 0.18), blurRadius: 24),
+                BoxShadow(
+                  color: p.gold.withValues(alpha: 0.18),
+                  blurRadius: 24,
+                ),
               ],
             ),
             child: Text(
@@ -365,10 +386,7 @@ class _HeaderCard extends StatelessWidget {
           ),
           if (email.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
-              email,
-              style: TextStyle(fontSize: 13, color: p.headerMuted),
-            ),
+            Text(email, style: TextStyle(fontSize: 13, color: p.headerMuted)),
           ],
           if (subtitle.isNotEmpty) ...[
             const SizedBox(height: 4),

@@ -20,6 +20,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:proven/core/theme/theme_cubit.dart';
 import 'package:proven/core/theme/app_palette.dart';
+import 'package:proven/core/notifications/notification_service.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:proven/core/localization/locale_cubit.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 const String onboardingCompletedKey = 'hasSeenOnboarding';
 
@@ -28,27 +32,24 @@ void main() async {
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
-  await Firebase.initializeApp(
-    options: kIsWeb ? webFirebaseOptions : null,
-  );
+  await Firebase.initializeApp(options: kIsWeb ? webFirebaseOptions : null);
+
+  await NotificationService.initialize();
 
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
-    BlocProvider(
-      create: (_) => ThemeCubit(prefs),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ThemeCubit(prefs)),
+        BlocProvider(create: (_) => LocaleCubit(prefs)),
+      ],
       child: const MyApp(),
     ),
   );
 }
 
-enum _Stage {
-  splash,
-  retry,
-  onboarding,
-  auth,
-  home,
-}
+enum _Stage { splash, retry, onboarding, auth, home }
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -154,6 +155,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   // بناء الشاشة الرئيسية حسب نوع الحساب
+  // بناء الشاشة الرئيسية حسب نوع الحساب
   Widget _buildHome() {
     switch (_role) {
       case UserRole.admin:
@@ -175,8 +177,13 @@ class _MyAppState extends State<MyApp> {
         );
 
       case null:
-        return const Scaffold(
-          body: Center(child: Text('Invalid user role')),
+        return Scaffold(
+          body: Center(
+            child: Text(
+              AppLocalizations.of(context)?.invalidUserRole ??
+                  'Invalid user role',
+            ),
+          ),
         );
     }
   }
@@ -216,6 +223,7 @@ class _MyAppState extends State<MyApp> {
         );
 
       case _Stage.retry:
+        final l10n = AppLocalizations.of(context)!;
         return Scaffold(
           key: const ValueKey('retry'),
           body: Center(
@@ -226,21 +234,15 @@ class _MyAppState extends State<MyApp> {
                 children: [
                   const Icon(Icons.wifi_off_rounded, size: 56),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Could not load your account.\nCheck your internet and try again.',
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(l10n.accountLoadError, textAlign: TextAlign.center),
                   const SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () {
                       setState(() => _stage = _Stage.splash);
                     },
-                    child: const Text('Try again'),
+                    child: Text(l10n.tryAgain),
                   ),
-                  TextButton(
-                    onPressed: _logout,
-                    child: const Text('Log out'),
-                  ),
+                  TextButton(onPressed: _logout, child: Text(l10n.logOut)),
                 ],
               ),
             ),
@@ -276,35 +278,70 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeCubit, ThemeMode>(
-      builder: (context, mode) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Proven',
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: mode,
-        builder: (context, child) {
-          final isDark =
-              Theme.of(context).brightness == Brightness.dark;
+      builder: (context, mode) => BlocBuilder<LocaleCubit, Locale>(
+        builder: (context, locale) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Proven',
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: mode,
+          builder: (context, child) {
+            final isDark = Theme.of(context).brightness == Brightness.dark;
 
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              systemNavigationBarColor: context.palette.bg,
-              systemNavigationBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
-              systemNavigationBarDividerColor: Colors.transparent,
-              systemNavigationBarContrastEnforced: false,
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
-              statusBarBrightness:
-                  isDark ? Brightness.dark : Brightness.light,
-            ),
-            child: child!,
-          );
-        },
-        home: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 450),
-          child: _buildStage(),
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle(
+                systemNavigationBarColor: context.palette.bg,
+                systemNavigationBarIconBrightness: isDark
+                    ? Brightness.light
+                    : Brightness.dark,
+                systemNavigationBarDividerColor: Colors.transparent,
+                systemNavigationBarContrastEnforced: false,
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: isDark
+                    ? Brightness.light
+                    : Brightness.dark,
+                statusBarBrightness: isDark
+                    ? Brightness.dark
+                    : Brightness.light,
+              ),
+              child: child!,
+            );
+          },
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            child: _buildStage(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NotificationTestScreen extends StatelessWidget {
+  const NotificationTestScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Notification Test')),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            NotificationService.showNotification(
+              id: 1,
+              title: 'Welcome to Proven!',
+              body: 'Notifications are working successfully.',
+            );
+          },
+          child: const Text('Test Notification'),
         ),
       ),
     );
