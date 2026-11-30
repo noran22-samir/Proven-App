@@ -1,7 +1,7 @@
-// المسار: lib/features/creator/purchase_requests/presentation/screens/purchase_requests_screen.dart   (بدّل الملف كله)
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../../core/theme/colors.dart';
+import '../../../../../core/theme/app_palette.dart';
 import '../../cubit/purchase_request_cubit.dart';
 import '../../cubit/purchase_request_state.dart';
 import '../widgets/contract_details_sheet.dart';
@@ -21,7 +21,7 @@ class PurchaseRequestsScreen extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<PurchaseRequestCubit>();
           return Scaffold(
-            backgroundColor: AppColors.tertiary,
+            backgroundColor: context.palette.bg,
             body: SafeArea(child: _content(context, cubit, state)),
           );
         },
@@ -30,6 +30,8 @@ class PurchaseRequestsScreen extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, PurchaseRequestCubit cubit, PurchaseRequestState state) {
+    final p = context.palette;
+
     if (state is PurchaseRequestLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -37,9 +39,11 @@ class PurchaseRequestsScreen extends StatelessWidget {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Text(state.errorMessage,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.onTertiaryContainer)),
+          child: Text(
+            state.errorMessage,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: p.muted),
+          ),
         ),
       );
     }
@@ -51,22 +55,31 @@ class PurchaseRequestsScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Text('Purchase Requests',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+            Text(
+              'Purchase Requests',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: p.text,
+              ),
+            ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer.withValues(alpha: 0.6),
+                color: p.headerStart.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.inversePrimary.withValues(alpha: 0.3)),
+                border: Border.all(color: p.accent.withValues(alpha: 0.3)),
               ),
-              child: const Text('CREATOR',
-                  style: TextStyle(
-                      color: AppColors.inversePrimary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5)),
+              child: Text(
+                'CREATOR',
+                style: TextStyle(
+                  color: p.accent,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                ),
+              ),
             ),
             const Spacer(),
             _IconBtn(
@@ -79,10 +92,12 @@ class PurchaseRequestsScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        const Text('Escrow payouts & graduation IP sales',
-            style: TextStyle(color: AppColors.onTertiaryContainer, fontSize: 13)),
+        Text(
+          'Escrow payouts & graduation IP sales',
+          style: TextStyle(color: p.muted, fontSize: 13),
+        ),
         const SizedBox(height: 18),
-        _balanceCard(cubit),
+        _balanceCard(context, cubit),
         const SizedBox(height: 20),
         SizedBox(
           height: 38,
@@ -100,20 +115,23 @@ class PurchaseRequestsScreen extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: sel
-                        ? AppColors.primaryContainer
-                        : AppColors.tertiaryContainer.withValues(alpha: 0.5),
+                        ? p.headerStart
+                        : p.card.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: sel
-                          ? AppColors.inversePrimary
-                          : AppColors.outline.withValues(alpha: 0.3),
+                          ? p.accent
+                          : p.border.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: Text(f,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: sel ? Colors.white : AppColors.onTertiaryContainer)),
+                  child: Text(
+                    f,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: sel ? Colors.white : p.muted,
+                    ),
+                  ),
                 ),
               );
             },
@@ -125,15 +143,18 @@ class PurchaseRequestsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Column(
               children: [
-                const Icon(Icons.receipt_long_outlined,
-                    size: 48, color: AppColors.onTertiaryContainer),
+                Icon(
+                  Icons.receipt_long_outlined,
+                  size: 48,
+                  color: p.muted,
+                ),
                 const SizedBox(height: 10),
                 Text(
                   cubit.contracts.isEmpty
                       ? 'No purchase requests yet.\nWhen a company buys your project it appears here.'
                       : 'No requests in this filter.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.onTertiaryContainer, height: 1.4),
+                  style: TextStyle(color: p.muted, height: 1.4),
                 ),
               ],
             ),
@@ -150,7 +171,7 @@ class PurchaseRequestsScreen extends StatelessWidget {
         ? _green
         : raw == 'delivered'
             ? _amber
-            : AppColors.inversePrimary;
+            : context.palette.accent;
 
     return RequestCard(
       initials: item['initials'],
@@ -166,23 +187,31 @@ class PurchaseRequestsScreen extends StatelessWidget {
     );
   }
 
-  Widget _balanceCard(PurchaseRequestCubit cubit) {
+  Widget _balanceCard(BuildContext context, PurchaseRequestCubit cubit) {
+    final p = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.tertiaryContainer.withValues(alpha: 0.45),
+        color: p.card.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
+        border: Border.all(color: p.border.withValues(alpha: 0.25)),
       ),
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.account_balance_wallet_outlined,
-                  color: AppColors.inversePrimary, size: 20),
-              SizedBox(width: 8),
-              Text('Creator Balance',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  color: p.accent, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Creator Balance',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                  color: p.text,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -204,19 +233,21 @@ class PurchaseRequestsScreen extends StatelessWidget {
                   value: cubit.inEscrow,
                   unit: 'EGP',
                   note: '${cubit.totalRequests} requests total',
-                  noteColor: AppColors.inversePrimary,
+                  noteColor: p.accent,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Row(
+          Row(
             children: [
-              Icon(Icons.lock_outline, color: Color(0xFF818CF8), size: 15),
-              SizedBox(width: 6),
+              const Icon(Icons.lock_outline, color: Color(0xFF818CF8), size: 15),
+              const SizedBox(width: 6),
               Expanded(
-                child: Text('Protected by Proven escrow · 10% platform fee',
-                    style: TextStyle(color: AppColors.onTertiaryContainer, fontSize: 11)),
+                child: Text(
+                  'Protected by Proven escrow · 10% platform fee',
+                  style: TextStyle(color: p.muted, fontSize: 11),
+                ),
               ),
             ],
           ),
@@ -240,41 +271,60 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.tertiary.withValues(alpha: 0.85),
+        color: p.bg.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+        border: Border.all(color: p.border.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(color: AppColors.onTertiaryContainer, fontSize: 12)),
+          Text(
+            title,
+            style: TextStyle(color: p.muted, fontSize: 12),
+          ),
           const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Flexible(
-                child: Text(value,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
+                child: Text(
+                  value,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: p.text,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 22,
+                  ),
+                ),
               ),
               const SizedBox(width: 4),
-              Text(unit,
-                  style: const TextStyle(
-                      color: AppColors.onTertiaryContainer,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500)),
+              Text(
+                unit,
+                style: TextStyle(
+                  color: p.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(note,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: noteColor, fontSize: 11, fontWeight: FontWeight.w500)),
+          Text(
+            note,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: noteColor,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
@@ -288,17 +338,19 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: AppColors.tertiaryContainer.withValues(alpha: 0.5),
+          color: p.card.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
+          border: Border.all(color: p.border.withValues(alpha: 0.25)),
         ),
-        child: Icon(icon, color: AppColors.inversePrimary, size: 20),
+        child: Icon(icon, color: p.accent, size: 20),
       ),
     );
   }
@@ -310,10 +362,25 @@ class _ContractSearch extends SearchDelegate {
   final PurchaseRequestCubit cubit;
 
   @override
-  ThemeData appBarTheme(BuildContext context) => ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: AppColors.tertiary,
-        appBarTheme: const AppBarTheme(backgroundColor: AppColors.tertiaryContainer),
-      );
+  ThemeData appBarTheme(BuildContext context) {
+    final p = parentContext.palette;
+
+    return Theme.of(parentContext).copyWith(
+      scaffoldBackgroundColor: p.bg,
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.card,
+        foregroundColor: p.text,
+        iconTheme: IconThemeData(color: p.text),
+      ),
+        textTheme: Theme.of(parentContext).textTheme.apply(
+          bodyColor: p.text,
+          displayColor: p.text,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          hintStyle: TextStyle(color: p.muted),
+        ),
+    );
+  }
 
   @override
   List<Widget>? buildActions(BuildContext context) =>
@@ -327,6 +394,7 @@ class _ContractSearch extends SearchDelegate {
 
   @override
   Widget buildSuggestions(BuildContext context) {
+    final p = parentContext.palette;
     final q = query.toLowerCase();
     final results = cubit.contracts
         .where((c) =>
@@ -335,19 +403,28 @@ class _ContractSearch extends SearchDelegate {
         .toList();
 
     if (results.isEmpty) {
-      return const Center(
-        child: Text('No matching requests',
-            style: TextStyle(color: AppColors.onTertiaryContainer)),
+      return Center(
+        child: Text(
+          'No matching requests',
+          style: TextStyle(color: p.muted),
+        ),
       );
     }
     return ListView.builder(
       itemCount: results.length,
       itemBuilder: (_, i) => ListTile(
-        title: Text('${results[i]['companyName']}'),
-        subtitle: Text('${results[i]['projectTitle']}',
-            style: const TextStyle(color: AppColors.onTertiaryContainer)),
-        trailing: Text('${results[i]['purchasePrice']}',
-            style: const TextStyle(color: AppColors.inversePrimary)),
+        title: Text(
+          '${results[i]['companyName']}',
+          style: TextStyle(color: p.text),
+        ),
+        subtitle: Text(
+          '${results[i]['projectTitle']}',
+          style: TextStyle(color: p.muted),
+        ),
+        trailing: Text(
+          '${results[i]['purchasePrice']}',
+          style: TextStyle(color: p.accent),
+        ),
         onTap: () {
           close(context, null);
           ContractDetailsSheet.show(parentContext, cubit, results[i]);

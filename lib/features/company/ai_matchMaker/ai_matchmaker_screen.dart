@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'matchmaker_engine.dart';
 import 'matchmaker_service.dart';
 
+import 'package:proven/core/theme/app_palette.dart';
+
 // ───────────────────────── Tokens ─────────────────────────
 class _C {
   static const bg = Color(0xFF050E1A);
@@ -24,11 +26,15 @@ class _C {
   static const danger = Color(0xFFF87171);
 }
 
-TextStyle _t(double size,
-        {FontWeight w = FontWeight.w400, Color c = _C.text, double? h}) =>
+TextStyle _t(
+  double size, {
+  FontWeight w = FontWeight.w400,
+  Color? c,
+  double? h,
+}) =>
     GoogleFonts.ibmPlexSans(fontSize: size, fontWeight: w, color: c, height: h);
 
-TextStyle _mono(double size, {Color c = _C.muted}) =>
+TextStyle _mono(double size, {Color? c}) =>
     GoogleFonts.ibmPlexMono(fontSize: size, color: c);
 
 String _time(DateTime d) {
@@ -37,10 +43,10 @@ String _time(DateTime d) {
   return '$h:$m ${d.hour >= 12 ? 'PM' : 'AM'}';
 }
 
-String _price(num n) => n
-    .round()
-    .toString()
-    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+String _price(num n) => n.round().toString().replaceAllMapped(
+  RegExp(r'\B(?=(\d{3})+(?!\d))'),
+  (_) => ',',
+);
 
 String _license(String raw) {
   switch (raw) {
@@ -71,7 +77,8 @@ IconData _iconFor(MatchProject p) {
   }
   if (has(['food', 'restaurant', 'cafe'])) return Icons.restaurant_outlined;
   if (has(['book', 'appoint', 'schedul'])) return Icons.calendar_month_outlined;
-  if (has(['deliver', 'logistic', 'ride'])) return Icons.local_shipping_outlined;
+  if (has(['deliver', 'logistic', 'ride']))
+    return Icons.local_shipping_outlined;
   return Icons.widgets_outlined;
 }
 
@@ -96,16 +103,16 @@ class _Msg {
     String? headline,
     List<MatchHit> hits = const [],
     List<QuickReply> chips = const [],
-  }) =>
-      _Msg._(
-          role: _Role.ai,
-          text: text,
-          headline: headline,
-          hits: hits,
-          chips: chips);
+  }) => _Msg._(
+    role: _Role.ai,
+    text: text,
+    headline: headline,
+    hits: hits,
+    chips: chips,
+  );
 
-  factory _Msg.error(String text, String retryText) => _Msg._(
-      role: _Role.ai, text: text, retryText: retryText, isError: true);
+  factory _Msg.error(String text, String retryText) =>
+      _Msg._(role: _Role.ai, text: text, retryText: retryText, isError: true);
 
   final _Role role;
   final String? text;
@@ -118,10 +125,14 @@ class _Msg {
 }
 
 const _starters = <QuickReply>[
-  QuickReply('I need a booking system for a clinic',
-      'I need a booking system for a clinic'),
-  QuickReply('E-commerce mobile app with payment',
-      'E-commerce mobile app with payment'),
+  QuickReply(
+    'I need a booking system for a clinic',
+    'I need a booking system for a clinic',
+  ),
+  QuickReply(
+    'E-commerce mobile app with payment',
+    'E-commerce mobile app with payment',
+  ),
   QuickReply('AI customer support chatbot', 'AI customer support chatbot'),
 ];
 
@@ -166,11 +177,13 @@ class _AiMatchmakerScreenState extends State<AiMatchmakerScreen> {
   void _greet() {
     _msgs
       ..clear()
-      ..add(_Msg.ai(
-        text:
-            "Hi! Tell me what your company needs and I'll find the best verified projects for your stack and budget.",
-        chips: _starters,
-      ));
+      ..add(
+        _Msg.ai(
+          text:
+              "Hi! Tell me what your company needs and I'll find the best verified projects for your stack and budget.",
+          chips: _starters,
+        ),
+      );
     _query = null;
   }
 
@@ -287,7 +300,7 @@ class _AiMatchmakerScreenState extends State<AiMatchmakerScreen> {
   void _showInfo() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: _C.panel,
+      backgroundColor: context.palette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -303,7 +316,7 @@ class _AiMatchmakerScreenState extends State<AiMatchmakerScreen> {
               'Describe your need in English or Arabic. Matchmaker compares it with every approved project: industry, features, tech stack and price. '
               'The best matches come first, and each card shows why it matched.\n\n'
               'Matching runs on your device. What you type is not sent to any AI service.',
-              style: _t(14, c: _C.muted, h: 1.5),
+              style: _t(14, c: context.palette.muted, h: 1.5),
             ),
           ],
         ),
@@ -315,13 +328,12 @@ class _AiMatchmakerScreenState extends State<AiMatchmakerScreen> {
   Widget build(BuildContext context) {
     final last = _msgs.length - 1;
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: context.palette.bg,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            _Header(
-                onBack: widget.onBack, onReset: _reset, onInfo: _showInfo),
+            _Header(onBack: widget.onBack, onReset: _reset, onInfo: _showInfo),
             Expanded(
               child: ListView.builder(
                 controller: _scroll,
@@ -347,8 +359,7 @@ class _AiMatchmakerScreenState extends State<AiMatchmakerScreen> {
                 },
               ),
             ),
-            _Composer(
-                controller: _controller, busy: _thinking, onSend: _send),
+            _Composer(controller: _controller, busy: _thinking, onSend: _send),
           ],
         ),
       ),
@@ -358,8 +369,11 @@ class _AiMatchmakerScreenState extends State<AiMatchmakerScreen> {
 
 // ───────────────────────── Header ─────────────────────────
 class _Header extends StatelessWidget {
-  const _Header(
-      {required this.onBack, required this.onReset, required this.onInfo});
+  const _Header({
+    required this.onBack,
+    required this.onReset,
+    required this.onInfo,
+  });
   final VoidCallback? onBack;
   final VoidCallback onReset;
   final VoidCallback onInfo;
@@ -368,9 +382,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-      decoration: const BoxDecoration(
-        color: _C.panel,
-        border: Border(bottom: BorderSide(color: _C.line)),
+      decoration: BoxDecoration(
+        color: context.palette.card,
+        border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
       child: Row(
         children: [
@@ -395,7 +409,9 @@ class _Header extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                          color: _C.good, shape: BoxShape.circle),
+                        color: _C.good,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Text('Company mode', style: _t(12, c: _C.good)),
@@ -424,15 +440,15 @@ class _AiAvatar extends StatelessWidget {
   const _AiAvatar();
   @override
   Widget build(BuildContext context) => Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: _C.ai.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _C.ai.withValues(alpha: 0.6)),
-        ),
-        child: const Icon(Icons.auto_awesome, color: _C.ai, size: 18),
-      );
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: _C.ai.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: _C.ai.withValues(alpha: 0.6)),
+    ),
+    child: const Icon(Icons.auto_awesome, color: _C.ai, size: 18),
+  );
 }
 
 // ───────────────────────── Rows ─────────────────────────
@@ -446,13 +462,16 @@ class _UserRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Container(
-          constraints:
-              BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.75,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: _C.userBubble,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _C.accent.withValues(alpha: 0.5)),
+            border: Border.all(
+              color: context.palette.accent.withValues(alpha: 0.5),
+            ),
           ),
           child: Text(msg.text ?? '', style: _t(15, h: 1.35)),
         ),
@@ -498,9 +517,10 @@ class _AiRow extends StatelessWidget {
             children: [
               if (msg.hits.isNotEmpty) ...[
                 _ResultsCard(
-                    headline: msg.headline ?? '',
-                    hits: msg.hits,
-                    onOpen: onOpen),
+                  headline: msg.headline ?? '',
+                  hits: msg.hits,
+                  onOpen: onOpen,
+                ),
                 if (msg.text != null) ...[
                   const SizedBox(height: 8),
                   _Bubble(text: msg.text!),
@@ -515,7 +535,7 @@ class _AiRow extends StatelessWidget {
                     icon: const Icon(Icons.refresh, size: 18),
                     label: const Text('Try again'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _C.accent,
+                      foregroundColor: context.palette.accent,
                       side: const BorderSide(color: _C.line),
                     ),
                   ),
@@ -530,15 +550,18 @@ class _AiRow extends StatelessWidget {
                   children: [
                     for (final c in msg.chips)
                       ActionChip(
-                        label: Text(c.label,
-                            style: _t(13, c: _C.text),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis),
+                        label: Text(
+                          c.label,
+                          style: _t(13, c: context.palette.text),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         onPressed: () => onChip(c.text),
-                        backgroundColor: _C.card,
+                        backgroundColor: context.palette.card,
                         side: const BorderSide(color: _C.line),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                   ],
                 ),
@@ -558,20 +581,23 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: _C.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: isError ? _C.danger : _C.line),
-        ),
-        child: Text(text, style: _t(15, h: 1.4)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    decoration: BoxDecoration(
+      color: context.palette.card,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: isError ? _C.danger : context.palette.border),
+    ),
+    child: Text(text, style: _t(15, h: 1.4)),
+  );
 }
 
 // ───────────────────────── Results ─────────────────────────
 class _ResultsCard extends StatelessWidget {
-  const _ResultsCard(
-      {required this.headline, required this.hits, required this.onOpen});
+  const _ResultsCard({
+    required this.headline,
+    required this.hits,
+    required this.onOpen,
+  });
   final String headline;
   final List<MatchHit> hits;
   final ValueChanged<String> onOpen;
@@ -581,9 +607,9 @@ class _ResultsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _C.card,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _C.line),
+        border: Border.all(color: context.palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,8 +631,11 @@ class _ResultsCard extends StatelessWidget {
 }
 
 class _ProjectTile extends StatelessWidget {
-  const _ProjectTile(
-      {required this.hit, required this.isBest, required this.onTap});
+  const _ProjectTile({
+    required this.hit,
+    required this.isBest,
+    required this.onTap,
+  });
   final MatchHit hit;
   final bool isBest;
   final VoidCallback onTap;
@@ -619,7 +648,7 @@ class _ProjectTile extends StatelessWidget {
     final reasons = hit.reasons.take(4).toList();
 
     return Material(
-      color: _C.bg,
+      color: context.palette.bg,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -629,7 +658,10 @@ class _ProjectTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-                color: isBest ? _C.accent.withValues(alpha: 0.7) : _C.line),
+              color: isBest
+                  ? context.palette.accent.withValues(alpha: 0.7)
+                  : context.palette.border,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -641,13 +673,16 @@ class _ProjectTile extends StatelessWidget {
                     children: [
                       if (isBest)
                         _Pill(
-                            icon: Icons.star_outline,
-                            label: 'Best match',
-                            color: _C.gold),
+                          icon: Icons.star_outline,
+                          label: 'Best match',
+                          color: _C.gold,
+                        ),
                       const Spacer(),
                       if (hit.percent > 0)
-                        Text('${hit.percent}% match',
-                            style: _t(12, w: FontWeight.w600, c: _C.good)),
+                        Text(
+                          '${hit.percent}% match',
+                          style: _t(12, w: FontWeight.w600, c: _C.good),
+                        ),
                     ],
                   ),
                 ),
@@ -658,11 +693,11 @@ class _ProjectTile extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: _C.card,
+                      color: context.palette.card,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _C.line),
+                      border: Border.all(color: context.palette.border),
                     ),
-                    child: Icon(_iconFor(p), color: _C.accent),
+                    child: Icon(_iconFor(p), color: context.palette.accent),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -672,22 +707,29 @@ class _ProjectTile extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(p.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: _t(16, w: FontWeight.w600)),
+                              child: Text(
+                                p.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _t(16, w: FontWeight.w600),
+                              ),
                             ),
-                            const Icon(Icons.chevron_right,
-                                color: _C.muted, size: 20),
+                            const Icon(
+                              Icons.chevron_right,
+                              color: _C.muted,
+                              size: 20,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          [if (p.category.isNotEmpty) p.category, if (tech.isNotEmpty) tech]
-                              .join(' · '),
+                          [
+                            if (p.category.isNotEmpty) p.category,
+                            if (tech.isNotEmpty) tech,
+                          ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: _t(12.5, c: _C.muted),
+                          style: _t(12.5, c: context.palette.muted),
                         ),
                       ],
                     ),
@@ -702,8 +744,11 @@ class _ProjectTile extends StatelessWidget {
                   children: [
                     for (final r in reasons)
                       _Pill(
-                          label: r,
-                          color: r == 'Within budget' ? _C.good : _C.accent),
+                        label: r,
+                        color: r == 'Within budget'
+                            ? _C.good
+                            : context.palette.accent,
+                      ),
                   ],
                 ),
               ],
@@ -713,18 +758,24 @@ class _ProjectTile extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(license.isEmpty ? 'License on request' : license,
-                        style: _t(12.5, c: _C.muted)),
+                    child: Text(
+                      license.isEmpty ? 'License on request' : license,
+                      style: _t(12.5, c: context.palette.muted),
+                    ),
                   ),
                   if (hit.overBudget) ...[
                     Text('Over budget  ', style: _t(11.5, c: _C.warn)),
                   ],
-                  Text(_price(p.price),
-                      style: _t(16,
-                          w: FontWeight.w700,
-                          c: hit.overBudget ? _C.warn : _C.text)),
+                  Text(
+                    _price(p.price),
+                    style: _t(
+                      16,
+                      w: FontWeight.w700,
+                      c: hit.overBudget ? _C.warn : context.palette.text,
+                    ),
+                  ),
                   const SizedBox(width: 4),
-                  Text('EGP', style: _t(11, c: _C.muted)),
+                  Text('EGP', style: _t(11, c: context.palette.muted)),
                 ],
               ),
             ],
@@ -743,23 +794,26 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color.withValues(alpha: 0.5)),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: color.withValues(alpha: 0.5)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          label,
+          style: _t(11.5, w: FontWeight.w600, c: color),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: color),
-              const SizedBox(width: 4),
-            ],
-            Text(label, style: _t(11.5, w: FontWeight.w600, c: color)),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 }
 
 // ───────────────────────── Typing ─────────────────────────
@@ -772,8 +826,9 @@ class _TypingRow extends StatefulWidget {
 class _TypingRowState extends State<_TypingRow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1100))
-    ..repeat();
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
 
   @override
   void dispose() {
@@ -792,9 +847,9 @@ class _TypingRowState extends State<_TypingRow>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: _C.card,
+              color: context.palette.card,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _C.line),
+              border: Border.all(color: context.palette.border),
             ),
             child: AnimatedBuilder(
               animation: _c,
@@ -824,8 +879,11 @@ class _TypingRowState extends State<_TypingRow>
 
 // ───────────────────────── Composer ─────────────────────────
 class _Composer extends StatelessWidget {
-  const _Composer(
-      {required this.controller, required this.busy, required this.onSend});
+  const _Composer({
+    required this.controller,
+    required this.busy,
+    required this.onSend,
+  });
   final TextEditingController controller;
   final bool busy;
   final ValueChanged<String> onSend;
@@ -834,9 +892,9 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-      decoration: const BoxDecoration(
-        color: _C.panel,
-        border: Border(top: BorderSide(color: _C.line)),
+      decoration: BoxDecoration(
+        color: context.palette.card,
+        border: Border(top: BorderSide(color: context.palette.border)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -850,14 +908,16 @@ class _Composer extends StatelessWidget {
               textInputAction: TextInputAction.send,
               onSubmitted: onSend,
               style: _t(15),
-              cursorColor: _C.accent,
+              cursorColor: context.palette.accent,
               decoration: InputDecoration(
                 hintText: 'Describe what you need…',
-                hintStyle: _t(15, c: _C.muted),
+                hintStyle: _t(15, c: context.palette.muted),
                 filled: true,
-                fillColor: _C.bg,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                fillColor: context.palette.bg,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(color: _C.line),
@@ -881,7 +941,9 @@ class _Composer extends StatelessWidget {
               color: busy ? _C.line : _C.userBubble,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: busy ? _C.line : _C.accent),
+                side: BorderSide(
+                  color: busy ? _C.line : context.palette.accent,
+                ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),

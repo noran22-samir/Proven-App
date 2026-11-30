@@ -1,7 +1,9 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/features/orders/orders_repository.dart';
 import 'admin_ui.dart';
 
@@ -48,6 +50,7 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final status = s('status');
     final price = adminNum(widget.order['price']);
     final fee = widget.order['platformFee'] is num
@@ -66,11 +69,11 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
       builder: (context, controller) {
         return Container(
           decoration: BoxDecoration(
-            color: AppColors.tertiaryContainer,
+            color: palette.card,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(
               top: BorderSide(
-                  color: AppColors.inversePrimary.withValues(alpha: 0.25)),
+                  color: palette.accent.withValues(alpha: 0.25)),
             ),
           ),
           child: ListView(
@@ -82,7 +85,7 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.outline.withValues(alpha: 0.5),
+                    color: palette.border.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -90,10 +93,15 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('Order details',
-                        style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800)),
+                  Expanded(
+                    child: Text(
+                      'Order details',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: palette.text,
+                      ),
+                    ),
                   ),
                   AdminChip(
                     status.isEmpty
@@ -124,26 +132,31 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
                 Container(
                   padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
                   decoration: BoxDecoration(
-                    color: AppColors.tertiary.withValues(alpha: 0.7),
+                    color: palette.bg.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: AppColors.outline.withValues(alpha: 0.2)),
+                        color: palette.border.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.link_rounded,
-                          size: 18, color: AppColors.inversePrimary),
+                      Icon(Icons.link_rounded,
+                          size: 18, color: palette.accent),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(s('deliveryLink'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13)),
+                        child: Text(
+                          s('deliveryLink'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: palette.text,
+                          ),
+                        ),
                       ),
                       IconButton(
                         tooltip: 'Copy delivery link',
                         icon: const Icon(Icons.copy_rounded, size: 18),
-                        color: AppColors.inversePrimary,
+                        color: palette.accent,
                         onPressed: () {
                           Clipboard.setData(
                               ClipboardData(text: s('deliveryLink')));
@@ -228,25 +241,35 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
     );
   }
 
-  Widget _box(List<Widget> rows) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.tertiary.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.outline.withValues(alpha: 0.2)),
-        ),
-        child: Column(children: rows),
-      );
+  Widget _box(List<Widget> rows) {
+    final palette = context.palette;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: palette.bg.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.border.withValues(alpha: 0.2)),
+      ),
+      child: Column(children: rows),
+    );
+  }
 
   Widget _row(String label, String value,
       {bool strong = false, Color? valueColor}) {
+    final palette = context.palette;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 13.5, color: AppColors.onTertiaryContainer)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: palette.muted,
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -257,7 +280,7 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
               style: TextStyle(
                 fontSize: strong ? 15 : 13.5,
                 fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-                color: valueColor ?? Colors.white,
+                color: valueColor ?? palette.text,
               ),
             ),
           ),

@@ -1,16 +1,13 @@
-// PATH: lib/features/company/project_details/company_project_details_page.dart
-// ACTION: NEW file. Same folder as the old test.dart (that one is the ADMIN review page,
-//         keep it for now, we will use it for the admin).
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:proven/core/theme/app_palette.dart';
+import 'package:proven/core/theme/app_ui.dart';
 import 'package:proven/core/theme/colors.dart';
 import 'package:proven/features/company/checkout/checkout_page.dart';
 import 'package:proven/features/orders/orders_repository.dart';
 import 'package:proven/features/projects/projects_repository.dart';
-
-const _gold = Color(0xFFF2B84B);
-const _green = Color(0xFF34D399);
+import 'package:proven/l10n/app_localizations.dart';
 
 class _Loaded {
   const _Loaded(this.project, this.purchased);
@@ -56,7 +53,13 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
   void _reload() => setState(() {
     _future = _load();
   });
-  Future<void> _buy(String title, num price, String ownerName, String imageUrl) {
+
+  Future<void> _buy(
+    String title,
+    num price,
+    String ownerName,
+    String imageUrl,
+  ) {
     return Navigator.of(context).push(
       MaterialPageRoute(
         builder: (checkoutContext) => CheckoutScreen(
@@ -97,9 +100,9 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.tertiary,
-      appBar: AppBar(title: const Text('Project details')),
+      appBar: AppBar(title: Text(l10n.projectDetails)),
       body: FutureBuilder<_Loaded>(
         future: _future,
         builder: (context, snap) {
@@ -121,12 +124,14 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
     );
   }
 
-  Widget _content(Map<String, dynamic> p, bool purchased) {
-    String s(String k) => (p[k] ?? '').toString().trim();
-    final price = p['price'] is num ? p['price'] as num : 0;
-    final images = p['images'] is List ? p['images'] as List : const [];
-    final tech = p['techStack'] is List
-        ? (p['techStack'] as List).map((e) => '$e').toList()
+  Widget _content(Map<String, dynamic> proj, bool purchased) {
+    final pal = context.palette;
+    final l10n = AppLocalizations.of(context)!;
+    String s(String k) => (proj[k] ?? '').toString().trim();
+    final price = proj['price'] is num ? proj['price'] as num : 0;
+    final images = proj['images'] is List ? proj['images'] as List : const [];
+    final tech = proj['techStack'] is List
+        ? (proj['techStack'] as List).map((e) => '$e').toList()
         : <String>[];
     final title = s('title');
 
@@ -140,11 +145,11 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  _Chip(s('category'), AppColors.inversePrimary),
+                  _Chip(s('category'), pal.accent),
                   const SizedBox(width: 8),
-                  const _Chip(
+                  _Chip(
                     'Admin verified',
-                    _green,
+                    pal.success,
                     icon: Icons.verified_rounded,
                   ),
                 ],
@@ -160,17 +165,15 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_outline_rounded,
                     size: 16,
-                    color: AppColors.onTertiaryContainer,
+                    color: pal.muted,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'By ${s('ownerName').isEmpty ? 'Creator' : s('ownerName')}',
-                    style: const TextStyle(
-                      color: AppColors.onTertiaryContainer,
-                    ),
+                    style: TextStyle(color: pal.muted),
                   ),
                 ],
               ),
@@ -182,21 +185,21 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'PRICE',
                             style: TextStyle(
                               fontSize: 11,
                               letterSpacing: 1,
-                              color: AppColors.onTertiaryContainer,
+                              color: pal.muted,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             ProjectsRepository.egp(price),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
-                              color: _gold,
+                              color: pal.gold,
                             ),
                           ),
                         ],
@@ -205,7 +208,7 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
                     Container(
                       width: 1,
                       height: 44,
-                      color: AppColors.outline.withValues(alpha: 0.3),
+                      color: pal.border.withValues(alpha: 0.4),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -214,18 +217,15 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
                         children: [
                           Text(
                             _license(s('licenseType')),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.inversePrimary,
+                              color: pal.accent,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          Text(
                             'Escrow protected payment',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.onTertiaryContainer,
-                            ),
+                            style: TextStyle(fontSize: 12, color: pal.muted),
                           ),
                         ],
                       ),
@@ -235,43 +235,41 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
               ),
               const SizedBox(height: 12),
               _Box(
-                title: 'Description',
+                title: l10n.description,
                 child: Text(
                   s('description').isEmpty ? '—' : s('description'),
                   style: TextStyle(
                     height: 1.55,
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: pal.text.withValues(alpha: 0.88),
                   ),
                 ),
               ),
               if (tech.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _Box(
-                  title: 'Tech stack',
+                  title: l10n.techStack,
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: [
-                      for (final t in tech) _Chip(t, AppColors.inversePrimary),
-                    ],
+                    children: [for (final t in tech) _Chip(t, pal.accent)],
                   ),
                 ),
               ],
               const SizedBox(height: 12),
               _Box(
-                title: 'Links',
+                title: l10n.links,
                 child: Column(
                   children: [
                     _LinkRow(
                       icon: Icons.play_circle_outline_rounded,
-                      label: 'Live demo',
+                      label: l10n.liveDemo,
                       url: s('demoLink'),
                       emptyText: 'No demo link',
                     ),
                     const Divider(height: 20),
                     _LinkRow(
                       icon: Icons.code_rounded,
-                      label: 'Source code',
+                      label: l10n.sourceCode,
                       url: purchased ? s('githubLink') : '',
                       emptyText: purchased
                           ? 'No source link'
@@ -302,12 +300,14 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
     String ownerName,
     String imageUrl,
   ) {
+    final pal = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-        color: AppColors.tertiary,
+        color: pal.bg,
         border: Border(
-          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.25)),
+          top: BorderSide(color: pal.border.withValues(alpha: 0.4)),
         ),
       ),
       child: SafeArea(
@@ -323,11 +323,11 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
                           Navigator.pop(context);
                           widget.onViewOrders!();
                         },
-                  icon: const Icon(Icons.check_circle_rounded, color: _green),
-                  label: const Text('Purchased · View my orders'),
+                  icon: Icon(Icons.check_circle_rounded, color: pal.success),
+                  label: Text(l10n.purchasedViewOrders),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _green,
-                    side: BorderSide(color: _green.withValues(alpha: 0.5)),
+                    foregroundColor: pal.success,
+                    side: BorderSide(color: pal.success.withValues(alpha: 0.5)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -357,18 +357,13 @@ class _CompanyProjectDetailsPageState extends State<CompanyProjectDetailsPage> {
   }
 
   Widget _cover(String url) {
+    final pal = context.palette;
     Widget placeholder() => Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.primaryContainer, AppColors.tertiaryContainer],
-        ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [pal.headerStart, pal.headerEnd]),
       ),
-      child: const Center(
-        child: Icon(
-          Icons.lock_outline_rounded,
-          size: 44,
-          color: AppColors.inversePrimary,
-        ),
+      child: Center(
+        child: Icon(Icons.lock_outline_rounded, size: 44, color: pal.accent),
       ),
     );
 
@@ -412,11 +407,7 @@ class _Box extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.tertiaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
-      ),
+      decoration: appCard(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -488,26 +479,21 @@ class _LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.palette;
     final has = url.isNotEmpty;
     return Row(
       children: [
         Icon(
           locked ? Icons.lock_outline_rounded : icon,
           size: 20,
-          color: AppColors.inversePrimary,
+          color: pal.accent,
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.onTertiaryContainer,
-                ),
-              ),
+              Text(label, style: TextStyle(fontSize: 12.5, color: pal.muted)),
               const SizedBox(height: 2),
               Text(
                 has ? url : emptyText,
@@ -515,9 +501,7 @@ class _LinkRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13.5,
-                  color: has
-                      ? Colors.white
-                      : AppColors.onTertiaryContainer.withValues(alpha: 0.8),
+                  color: has ? pal.text : pal.muted.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -527,7 +511,7 @@ class _LinkRow extends StatelessWidget {
           IconButton(
             tooltip: 'Copy link',
             icon: const Icon(Icons.copy_rounded, size: 18),
-            color: AppColors.inversePrimary,
+            color: pal.accent,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: url));
               ScaffoldMessenger.of(
@@ -552,18 +536,19 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.palette;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.onTertiaryContainer),
+            Icon(icon, size: 48, color: pal.muted),
             const SizedBox(height: 12),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.onTertiaryContainer),
+              style: TextStyle(color: pal.muted),
             ),
             const SizedBox(height: 12),
             TextButton(onPressed: onRetry, child: const Text('Try again')),

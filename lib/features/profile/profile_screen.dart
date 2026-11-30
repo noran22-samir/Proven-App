@@ -1,16 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/theme_cubit.dart';
 import 'package:proven/features/profile/profile_service.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-const _gold = Color(0xFFF2B84B);
-const _green = Color(0xFF34D399);
+import 'package:proven/core/localization/locale_cubit.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 String _fmt(num n) => n.round().toString().replaceAllMapped(
   RegExp(r'\B(?=(\d{3})+(?!\d))'),
   (_) => ',',
 );
+
+const _modes = [ThemeMode.light, ThemeMode.dark, ThemeMode.system];
 
 /// One profile screen for both roles. The role is read from users/{uid}.
 class ProfileScreen extends StatefulWidget {
@@ -29,14 +33,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<ProfileStats>? _stats;
   String? _statsRole;
 
-  // visual only for now (no theme / locale controller yet)
-  int _language = 0;
-  int _appearance = 1;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.tertiary,
       body: SafeArea(
         child: StreamBuilder<Map<String, dynamic>?>(
           stream: _stream,
@@ -65,6 +64,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _content(Map<String, dynamic> data) {
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     String s(String k) => (data[k] ?? '').toString().trim();
 
     final role = s('role');
@@ -111,14 +112,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Row(
           children: [
-            const Text(
-              'Profile',
+            Text(
+              l10n.profile,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
             _RoundIconButton(
               icon: Icons.edit_outlined,
-              tooltip: 'Edit profile',
+              tooltip: l10n.editProfile,
               onTap: () => _edit(data, isCreator),
             ),
           ],
@@ -135,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _statsCard(isCreator),
         const SizedBox(height: 18),
         _Card(
-          title: isCreator ? 'About me' : 'About the company',
+          title: isCreator ? l10n.aboutMe : l10n.aboutCompany,
           child: Text(
             about.isEmpty
                 ? (isCreator
@@ -145,40 +146,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(
               fontSize: 14,
               height: 1.55,
-              color: about.isEmpty
-                  ? AppColors.onTertiaryContainer
-                  : Colors.white.withValues(alpha: 0.88),
+              color: about.isEmpty ? p.muted : p.text.withValues(alpha: 0.88),
             ),
           ),
         ),
         const SizedBox(height: 12),
         _Card(
-          title: 'Details',
+          title: l10n.details,
           child: Column(
             children: [
               for (var i = 0; i < details.length; i++) ...[
                 _InfoRow(detail: details[i]),
                 if (i != details.length - 1)
-                  Divider(
-                    height: 18,
-                    color: AppColors.outline.withValues(alpha: 0.2),
-                  ),
+                  Divider(height: 18, color: p.border.withValues(alpha: 0.2)),
               ],
             ],
           ),
         ),
         const SizedBox(height: 12),
         _Card(
-          title: 'Preferences',
+          title: l10n.preferences,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _PrefLabel('Appearance'),
+              _PrefLabel(l10n.appearance),
               const SizedBox(height: 8),
-              _Segmented(
-                options: const ['Light', 'Dark', 'System'],
-                index: _appearance,
-                onChanged: (i) => setState(() => _appearance = i),
+              BlocBuilder<ThemeCubit, ThemeMode>(
+                builder: (context, mode) => _Segmented(
+                  options: [l10n.light, l10n.dark, l10n.system],
+                  index: _modes.indexOf(mode),
+                  onChanged: (i) =>
+                      context.read<ThemeCubit>().setTheme(_modes[i]),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _PrefLabel(l10n.language),
+              const SizedBox(height: 8),
+              BlocBuilder<LocaleCubit, Locale>(
+                builder: (context, locale) => _Segmented(
+                  options: [l10n.english, l10n.arabic],
+                  index: locale.languageCode == 'ar' ? 1 : 0,
+                  onChanged: (i) => context.read<LocaleCubit>().setLocale(
+                    Locale(i == 1 ? 'ar' : 'en'),
+                  ),
+                ),
               ),
             ],
           ),
@@ -189,13 +200,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: OutlinedButton.icon(
             onPressed: _confirmLogout,
             icon: const Icon(Icons.logout_rounded, size: 20),
-            label: const Text(
+            label: Text(
               'Log out',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.error,
-              side: BorderSide(color: AppColors.error.withValues(alpha: 0.6)),
+              foregroundColor: p.error,
+              side: BorderSide(color: p.error.withValues(alpha: 0.6)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -220,7 +231,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: _cardDecoration(),
+          decoration: _cardDecoration(context),
           child: Row(
             children: [
               _Stat(value: v(st?.total), label: labels[0]),
@@ -239,37 +250,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.tertiaryContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (_) =>
           _EditSheet(data: data, isCreator: isCreator, service: _service),
     );
     if (saved == true && mounted) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
+      ).showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
     }
   }
 
   Future<void> _confirmLogout() async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.tertiaryContainer,
-        title: const Text('Log out?'),
-        content: const Text('You will need to sign in again to use Proven.'),
+        title: Text(l10n.logoutQuestion),
+        content: Text(l10n.logoutConfirmation),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Log out',
-              style: TextStyle(color: AppColors.error),
+            child: Text(
+              l10n.logOut,
+              style: TextStyle(color: ctx.palette.error),
             ),
           ),
         ],
@@ -281,11 +289,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 // ─────────────────────────── pieces ───────────────────────────
 
-BoxDecoration _cardDecoration() => BoxDecoration(
-  color: AppColors.tertiaryContainer.withValues(alpha: 0.55),
-  borderRadius: BorderRadius.circular(20),
-  border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
-);
+BoxDecoration _cardDecoration(BuildContext context) {
+  final p = context.palette;
+  return BoxDecoration(
+    color: p.card.withValues(alpha: 0.55),
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: p.border.withValues(alpha: 0.25)),
+  );
+}
 
 class _HeaderCard extends StatelessWidget {
   const _HeaderCard({
@@ -313,19 +324,18 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primaryContainer, AppColors.tertiaryContainer],
+          colors: [p.headerStart, p.headerEnd],
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppColors.inversePrimary.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: p.accent.withValues(alpha: 0.25)),
       ),
       child: Column(
         children: [
@@ -335,18 +345,21 @@ class _HeaderCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.tertiary,
-              border: Border.all(color: _gold, width: 2),
+              color: p.bg,
+              border: Border.all(color: p.gold, width: 2),
               boxShadow: [
-                BoxShadow(color: _gold.withValues(alpha: 0.18), blurRadius: 24),
+                BoxShadow(
+                  color: p.gold.withValues(alpha: 0.18),
+                  blurRadius: 24,
+                ),
               ],
             ),
             child: Text(
               _initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w700,
-                color: AppColors.inversePrimary,
+                color: p.accent,
               ),
             ),
           ),
@@ -367,40 +380,29 @@ class _HeaderCard extends StatelessWidget {
               ),
               if (verified) ...[
                 const SizedBox(width: 6),
-                const Icon(Icons.verified_rounded, size: 20, color: _green),
+                Icon(Icons.verified_rounded, size: 20, color: p.success),
               ],
             ],
           ),
           if (email.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
-              email,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.onPrimaryContainer,
-              ),
-            ),
+            Text(email, style: TextStyle(fontSize: 13, color: p.headerMuted)),
           ],
           if (subtitle.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.onTertiaryContainer,
-              ),
+              style: TextStyle(fontSize: 13, color: p.muted),
             ),
           ],
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.inversePrimary.withValues(alpha: 0.12),
+              color: p.accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.inversePrimary.withValues(alpha: 0.3),
-              ),
+              border: Border.all(color: p.accent.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -408,15 +410,15 @@ class _HeaderCard extends StatelessWidget {
                 Icon(
                   isCreator ? Icons.code_rounded : Icons.apartment_rounded,
                   size: 15,
-                  color: AppColors.inversePrimary,
+                  color: p.accent,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   isCreator ? 'Creator' : 'Company',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.inversePrimary,
+                    color: p.accent,
                   ),
                 ),
               ],
@@ -436,6 +438,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Expanded(
       child: Column(
         children: [
@@ -444,17 +447,11 @@ class _Stat extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: accent ? _gold : Colors.white,
+              color: accent ? p.gold : p.text,
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: AppColors.onTertiaryContainer,
-            ),
-          ),
+          Text(label, style: TextStyle(fontSize: 11.5, color: p.muted)),
         ],
       ),
     );
@@ -467,7 +464,7 @@ class _VLine extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 1,
     height: 34,
-    color: AppColors.outline.withValues(alpha: 0.25),
+    color: context.palette.border.withValues(alpha: 0.25),
   );
 }
 
@@ -481,7 +478,7 @@ class _Card extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -510,18 +507,13 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final empty = detail.value.isEmpty;
     return Row(
       children: [
-        Icon(detail.icon, size: 19, color: AppColors.inversePrimary),
+        Icon(detail.icon, size: 19, color: p.accent),
         const SizedBox(width: 12),
-        Text(
-          detail.label,
-          style: const TextStyle(
-            fontSize: 13.5,
-            color: AppColors.onTertiaryContainer,
-          ),
-        ),
+        Text(detail.label, style: TextStyle(fontSize: 13.5, color: p.muted)),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
@@ -532,9 +524,7 @@ class _InfoRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
-              color: empty
-                  ? AppColors.onTertiaryContainer.withValues(alpha: 0.7)
-                  : Colors.white,
+              color: empty ? p.muted.withValues(alpha: 0.7) : p.text,
             ),
           ),
         ),
@@ -549,10 +539,7 @@ class _PrefLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
-      fontSize: 13.5,
-      color: AppColors.onTertiaryContainer,
-    ),
+    style: TextStyle(fontSize: 13.5, color: context.palette.muted),
   );
 }
 
@@ -569,12 +556,13 @@ class _Segmented extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.tertiary,
+        color: p.bg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
+        border: Border.all(color: p.border.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
@@ -593,7 +581,7 @@ class _Segmented extends StatelessWidget {
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(
                       color: i == index
-                          ? AppColors.inversePrimary.withValues(alpha: 0.5)
+                          ? p.accent.withValues(alpha: 0.5)
                           : Colors.transparent,
                     ),
                   ),
@@ -604,9 +592,7 @@ class _Segmented extends StatelessWidget {
                       fontWeight: i == index
                           ? FontWeight.w700
                           : FontWeight.w500,
-                      color: i == index
-                          ? Colors.white
-                          : AppColors.onTertiaryContainer,
+                      color: i == index ? Colors.white : p.muted,
                     ),
                   ),
                 ),
@@ -630,6 +616,7 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -639,13 +626,11 @@ class _RoundIconButton extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: AppColors.tertiaryContainer.withValues(alpha: 0.6),
+            color: p.card.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.outline.withValues(alpha: 0.25),
-            ),
+            border: Border.all(color: p.border.withValues(alpha: 0.25)),
           ),
-          child: Icon(icon, size: 20, color: AppColors.inversePrimary),
+          child: Icon(icon, size: 20, color: p.accent),
         ),
       ),
     );
@@ -659,18 +644,19 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.onTertiaryContainer),
+            Icon(icon, size: 48, color: p.muted),
             const SizedBox(height: 12),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.onTertiaryContainer),
+              style: TextStyle(color: p.muted),
             ),
           ],
         ),
@@ -814,6 +800,7 @@ class _EditSheetState extends State<_EditSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -829,7 +816,7 @@ class _EditSheetState extends State<_EditSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.outline.withValues(alpha: 0.5),
+                    color: p.border.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -841,13 +828,7 @@ class _EditSheetState extends State<_EditSheet> {
               ),
               const SizedBox(height: 16),
               for (final f in _fields) ...[
-                Text(
-                  f.label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.onTertiaryContainer,
-                  ),
-                ),
+                Text(f.label, style: TextStyle(fontSize: 13, color: p.muted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _c[f.key],
@@ -865,7 +846,7 @@ class _EditSheetState extends State<_EditSheet> {
                 const SizedBox(height: 14),
               ],
               if (_error != null) ...[
-                Text(_error!, style: const TextStyle(color: AppColors.error)),
+                Text(_error!, style: TextStyle(color: p.error)),
                 const SizedBox(height: 10),
               ],
               SizedBox(
@@ -884,7 +865,10 @@ class _EditSheetState extends State<_EditSheet> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text(
                           'Save changes',

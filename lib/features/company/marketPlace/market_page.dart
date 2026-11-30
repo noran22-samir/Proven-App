@@ -1,9 +1,11 @@
-// PATH: lib/features/company/marketPlace/market_page.dart
-// ACTION: REPLACE the existing file (same place).
 import 'package:flutter/material.dart';
+import 'package:proven/core/theme/app_palette.dart';
+import 'package:proven/core/theme/app_ui.dart';
 import 'package:proven/core/theme/colors.dart';
-import 'package:proven/features/projects/projects_repository.dart';
 import 'package:proven/features/company/marketPlace/market_project_card.dart';
+import 'package:proven/features/projects/projects_repository.dart';
+import 'package:proven/l10n/app_localizations.dart';
+
 typedef _Project = Map<String, dynamic>;
 
 class MarketPage extends StatefulWidget {
@@ -53,7 +55,6 @@ class _MarketPageState extends State<MarketPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.tertiary,
       body: SafeArea(
         child: Column(
           children: [
@@ -124,13 +125,15 @@ class _MarketPageState extends State<MarketPage> {
   }
 
   Widget _header() {
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
-        color: AppColors.primaryContainer,
+        color: p.headerStart,
         border: Border(
-          bottom: BorderSide(color: AppColors.outline.withValues(alpha: 0.25)),
+          bottom: BorderSide(color: p.border.withValues(alpha: 0.25)),
         ),
       ),
       child: Column(
@@ -152,26 +155,24 @@ class _MarketPageState extends State<MarketPage> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.onPrimaryFixed,
+                  color: p.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppColors.inversePrimary.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: p.accent.withValues(alpha: 0.3)),
                 ),
-                child: const Text(
-                  'COMPANY',
+                child: Text(
+                  l10n.company.toUpperCase(),
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryFixedDim,
+                    color: p.accent,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Find your next project',
+          Text(
+            l10n.findNextProject,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
@@ -183,48 +184,35 @@ class _MarketPageState extends State<MarketPage> {
                   child: SearchBar(
                     controller: _search,
                     elevation: const WidgetStatePropertyAll(0),
-                    backgroundColor: const WidgetStatePropertyAll(
-                      AppColors.tertiary,
+                    backgroundColor: WidgetStatePropertyAll(p.bg),
+                    hintText: l10n.searchProjects,
+                    hintStyle: WidgetStatePropertyAll(
+                      TextStyle(color: p.muted, fontSize: 13),
                     ),
-                    hintText: 'Search projects, e.g. booking system',
-                    hintStyle: const WidgetStatePropertyAll(
-                      TextStyle(
-                        color: AppColors.onPrimaryContainer,
-                        fontSize: 13,
-                      ),
-                    ),
-                    leading: const Icon(
-                      Icons.search_rounded,
-                      color: AppColors.onPrimaryContainer,
-                    ),
+                    leading: Icon(Icons.search_rounded, color: p.muted),
                     onChanged: (v) => setState(() => _query = v),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               PopupMenuButton<int>(
-                tooltip: 'Sort',
-                color: AppColors.tertiaryContainer,
+                tooltip: l10n.sort,
+                color: p.card,
                 onSelected: (v) => setState(() => _sort = v),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 0, child: Text('Newest')),
-                  PopupMenuItem(value: 1, child: Text('Price: low to high')),
-                  PopupMenuItem(value: 2, child: Text('Price: high to low')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 0, child: Text(l10n.newest)),
+                  PopupMenuItem(value: 1, child: Text(l10n.priceLowToHigh)),
+                  PopupMenuItem(value: 2, child: Text(l10n.priceHighToLow)),
                 ],
                 child: Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.tertiary,
+                    color: p.bg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.outline.withValues(alpha: 0.3),
-                    ),
+                    border: Border.all(color: p.border.withValues(alpha: 0.4)),
                   ),
-                  child: const Icon(
-                    Icons.swap_vert_rounded,
-                    color: AppColors.inversePrimary,
-                  ),
+                  child: Icon(Icons.swap_vert_rounded, color: p.accent),
                 ),
               ),
             ],
@@ -235,6 +223,8 @@ class _MarketPageState extends State<MarketPage> {
   }
 
   Widget _chips(List<String> cats) {
+    final p = context.palette;
+    final dark = context.isDark;
     return SizedBox(
       height: 54,
       child: ListView.separated(
@@ -253,12 +243,12 @@ class _MarketPageState extends State<MarketPage> {
               decoration: BoxDecoration(
                 color: sel
                     ? AppColors.brandNavy
-                    : AppColors.tertiaryContainer.withValues(alpha: 0.5),
+                    : (dark ? p.card.withValues(alpha: 0.5) : p.card),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: sel
-                      ? AppColors.inversePrimary.withValues(alpha: 0.6)
-                      : AppColors.outline.withValues(alpha: 0.25),
+                      ? p.accent.withValues(alpha: 0.6)
+                      : p.border.withValues(alpha: dark ? 0.25 : 0.7),
                 ),
               ),
               child: Text(
@@ -266,7 +256,7 @@ class _MarketPageState extends State<MarketPage> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                  color: sel ? Colors.white : AppColors.onTertiaryContainer,
+                  color: sel ? Colors.white : p.muted,
                 ),
               ),
             ),
@@ -277,18 +267,16 @@ class _MarketPageState extends State<MarketPage> {
   }
 
   Widget _banner() {
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.primaryContainer, AppColors.tertiaryContainer],
-          ),
+          gradient: LinearGradient(colors: [p.headerStart, p.headerEnd]),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppColors.inversePrimary.withValues(alpha: 0.25),
-          ),
+          border: Border.all(color: p.accent.withValues(alpha: 0.25)),
         ),
         child: Row(
           children: [
@@ -296,20 +284,20 @@ class _MarketPageState extends State<MarketPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Icons.auto_awesome_rounded,
                         size: 14,
-                        color: AppColors.inversePrimary,
+                        color: p.accent,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
                         'AI MATCHMAKER',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.inversePrimary,
+                          color: p.accent,
                         ),
                       ),
                     ],
@@ -329,14 +317,12 @@ class _MarketPageState extends State<MarketPage> {
             FilledButton(
               onPressed: widget.onOpenMatchmaker,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.inversePrimary,
-                foregroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'Try it',
+              child: Text(
+                l10n.tryIt,
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -347,49 +333,37 @@ class _MarketPageState extends State<MarketPage> {
   }
 
   Widget _sectionTitle(int count) {
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Row(
         children: [
-          const Text(
-            'Approved projects',
+          Text(
+            l10n.approvedProjects,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.primaryContainer,
+              color: p.accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               '$count',
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.inversePrimary,
-              ),
+              style: TextStyle(fontSize: 11, color: p.accent),
             ),
           ),
           const Spacer(),
-          const Icon(
-            Icons.verified_rounded,
-            size: 14,
-            color: AppColors.inversePrimary,
-          ),
+          Icon(Icons.verified_rounded, size: 14, color: p.accent),
           const SizedBox(width: 4),
-          const Text(
-            'Verified IP',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.onTertiaryContainer,
-            ),
-          ),
+          Text(l10n.verifiedIp, style: TextStyle(fontSize: 12, color: p.muted)),
         ],
       ),
     );
   }
 }
-
 
 class _Notice extends StatelessWidget {
   const _Notice({required this.icon, required this.text});
@@ -398,18 +372,19 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 46, color: AppColors.onTertiaryContainer),
+            Icon(icon, size: 46, color: p.muted),
             const SizedBox(height: 10),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.onTertiaryContainer),
+              style: TextStyle(color: p.muted),
             ),
           ],
         ),

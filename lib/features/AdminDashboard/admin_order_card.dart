@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'admin_ui.dart';
 
 class AdminOrderCard extends StatelessWidget {
@@ -10,6 +12,8 @@ class AdminOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     String s(String k) => (order[k] ?? '').toString().trim();
     final status = s('status');
     final color = adminStatusColor(status);
@@ -35,8 +39,11 @@ class AdminOrderCard extends StatelessWidget {
                       s('projectTitle'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: p.text,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -53,31 +60,43 @@ class AdminOrderCard extends StatelessWidget {
                 '${s('companyName')}  →  ${s('creatorName').isEmpty ? 'Creator' : s('creatorName')}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 12.5, color: AppColors.onTertiaryContainer),
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: p.card,
+                ),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.receipt_long_outlined,
-                      size: 14, color: AppColors.onTertiaryContainer),
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 14,
+                    color: p.card,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       '${s('transactionId')} · ${adminDate(order['createdAt'])}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11.5, color: AppColors.onTertiaryContainer),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: p.card,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
+                  const Text(
+                    '',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   Text(
                     adminMoney(order['price']),
                     style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: adminGold),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: adminGold,
+                    ),
                   ),
                 ],
               ),
@@ -85,14 +104,20 @@ class AdminOrderCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 const Row(
                   children: [
-                    Icon(Icons.check_circle_outline_rounded,
-                        size: 15, color: adminGreen),
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 15,
+                      color: adminGreen,
+                    ),
                     SizedBox(width: 6),
-                    Text('Delivered · ready to complete',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: adminGreen)),
+                    Text(
+                      'Delivered · ready to complete',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: adminGreen,
+                      ),
+                    ),
                   ],
                 ),
               ],

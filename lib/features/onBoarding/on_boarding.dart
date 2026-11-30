@@ -1,7 +1,11 @@
+// PATH: lib/features/onboarding/onboarding_screen.dart
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/core/theme/colors.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onFinished});
@@ -72,9 +76,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF07121C) : Colors.white,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -89,17 +95,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? AppColors.borderOutline : AppColors.textPrimary,
+                      color: p.text,
                     ),
                   ),
                   TextButton(
                     onPressed: widget.onFinished,
-                    child: Text(
-                      'Skip',
-                      style: TextStyle(
-                        color: isDark ? AppColors.borderOutline : AppColors.textSecondary,
-                      ),
-                    ),
+                    child: Text(l10n.skip, style: TextStyle(color: p.muted)),
                   ),
                 ],
               ),
@@ -111,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 controller: _controller,
                 itemCount: _pages.length,
                 onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (context, index) => _buildPage(index, isDark),
+                itemBuilder: (context, index) => _buildPage(index, isDark, p),
               ),
             ),
 
@@ -127,10 +128,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildPage(int index, bool isDark) {
+  Widget _buildPage(int index, bool isDark, AppPalette p) {
     final item = _pages[index];
+    final l10n = AppLocalizations.of(context)!;
+    final tags = [
+      l10n.onboardingTag1,
+      l10n.onboardingTag2,
+      l10n.onboardingTag3,
+    ];
+    final titles = [
+      l10n.onboardingTitle1,
+      l10n.onboardingTitle2,
+      l10n.onboardingTitle3,
+    ];
+    final descriptions = [
+      l10n.onboardingDescription1,
+      l10n.onboardingDescription2,
+      l10n.onboardingDescription3,
+    ];
     final color = isDark ? item.darkColor : item.lightColor;
-    final lineColor = isDark ? const Color(0xFF2A4A66) : const Color(0xFFB9C3D3);
+    final lineColor = isDark
+        ? const Color(0xFF2A4A66)
+        : const Color(0xFFB9C3D3);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -146,7 +165,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 color: color.withValues(alpha: isDark ? 0.10 : 0.07),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF2A4A66) : const Color(0xFFE3E8F2),
+                  color: isDark
+                      ? const Color(0xFF2A4A66)
+                      : const Color(0xFFE3E8F2),
                 ),
               ),
               child: Stack(
@@ -180,7 +201,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              item.tag,
+              tags[index],
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10.5,
@@ -193,25 +214,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 16),
 
           Text(
-            item.title,
+            titles[index],
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.borderOutline : AppColors.textPrimary,
+              color: p.text,
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            item.description,
+            descriptions[index],
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: isDark
-                  ? AppColors.borderOutline.withValues(alpha: 0.7)
-                  : AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 15, height: 1.5, color: p.muted),
           ),
           const SizedBox(height: 16),
         ],
@@ -336,7 +351,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.account_tree_rounded, size: 22, color: _iconColor(isDark)),
+                Icon(
+                  Icons.account_tree_rounded,
+                  size: 22,
+                  color: _iconColor(isDark),
+                ),
                 const SizedBox(height: 6),
                 Container(
                   width: 30,
@@ -435,7 +454,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // ---------------------------------------------------------------------
   Widget _aiIllustration(bool isDark) {
     final iconColor = _iconColor(isDark);
-    final lineColor = isDark ? const Color(0xFF2A4A66) : const Color(0xFFB9C3D3);
+    final lineColor = isDark
+        ? const Color(0xFF2A4A66)
+        : const Color(0xFFB9C3D3);
 
     return Stack(
       children: [
@@ -619,8 +640,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildButtons(bool isDark) {
     final isLastPage = _currentPage == _pages.length - 1;
+    final l10n = AppLocalizations.of(context)!;
     final buttonTextColor = isDark ? AppColors.borderOutline : Colors.white;
-    final borderColor = isDark ? const Color(0xFF3F7FB0) : AppColors.borderOutline;
+    final borderColor = isDark
+        ? const Color(0xFF3F7FB0)
+        : AppColors.borderOutline;
 
     return Row(
       children: [
@@ -639,11 +663,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 child: Text(
-                  'Back',
+                  l10n.back,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? const Color(0xFF7FB3DC) : AppColors.brandNavy,
+                    color: isDark
+                        ? const Color(0xFF7FB3DC)
+                        : AppColors.brandNavy,
                   ),
                 ),
               ),
@@ -661,18 +687,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.brandNavy,
                 foregroundColor: buttonTextColor,
-                side: isDark ? const BorderSide(color: Color(0xFF3F7FB0)) : null,
+                side: isDark
+                    ? const BorderSide(color: Color(0xFF3F7FB0))
+                    : null,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
               icon: Icon(
-                isLastPage ? Icons.rocket_launch_rounded : Icons.arrow_forward_rounded,
+                isLastPage
+                    ? Icons.rocket_launch_rounded
+                    : Icons.arrow_forward_rounded,
                 size: 20,
               ),
               label: Text(
-                isLastPage ? 'Get Started Now' : 'Continue',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                isLastPage ? l10n.getStarted : l10n.continueButton,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -704,7 +737,13 @@ class _OnboardingItem {
 // ---------------------------------------------------------------------------
 
 // draws a path as dashes instead of one solid line
-void _drawDashed(Canvas canvas, Path path, Paint paint, double dash, double gap) {
+void _drawDashed(
+  Canvas canvas,
+  Path path,
+  Paint paint,
+  double dash,
+  double gap,
+) {
   for (final metric in path.computeMetrics()) {
     double distance = 0;
     while (distance < metric.length) {
@@ -724,7 +763,9 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final radius = math.min(size.width, size.height) * 0.42;
     final circle = Path()
-      ..addOval(Rect.fromCircle(center: size.center(Offset.zero), radius: radius));
+      ..addOval(
+        Rect.fromCircle(center: size.center(Offset.zero), radius: radius),
+      );
 
     final paint = Paint()
       ..style = PaintingStyle.stroke

@@ -1,10 +1,6 @@
-// المسار: lib/features/creator/purchase_requests/presentation/widgets/request_card.dart   (ملف جديد)
-//
-// كارت الطلب بتاع الكريتور. اسمه RequestCard علشان ميتعارضش مع ContractRequestCard
-// اللي اتغيّر عندكم (بقى بياخد order و onTap).
 
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 
 class RequestCard extends StatelessWidget {
   const RequestCard({
@@ -36,13 +32,15 @@ class RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.tertiaryContainer.withValues(alpha: 0.45),
+        color: p.card.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
+        border: Border.all(color: p.border.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,31 +52,41 @@ class RequestCard extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryContainer.withValues(alpha: 0.6),
+                  color: p.headerStart.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.inversePrimary.withValues(alpha: 0.3)),
+                  border: Border.all(color: p.accent.withValues(alpha: 0.3)),
                 ),
-                child: Text(initials,
-                    style: const TextStyle(
-                        color: AppColors.inversePrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15)),
+                child: Text(
+                  initials,
+                  style: TextStyle(
+                    color: p.accent,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(companyName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    Text(
+                      companyName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.text,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(companySubtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AppColors.onTertiaryContainer, fontSize: 12)),
+                    Text(
+                      companySubtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: p.muted, fontSize: 12),
+                    ),
                   ],
                 ),
               ),
@@ -96,12 +104,20 @@ class RequestCard extends StatelessWidget {
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        color: statusColor,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 6),
-                    Text(status,
-                        style: TextStyle(
-                            color: statusColor, fontWeight: FontWeight.w600, fontSize: 12)),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -111,9 +127,9 @@ class RequestCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.tertiary.withValues(alpha: 0.85),
+              color: p.bg.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+              border: Border.all(color: p.border.withValues(alpha: 0.15)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,26 +137,43 @@ class RequestCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Project License',
-                        style: TextStyle(color: AppColors.onTertiaryContainer, fontSize: 12)),
-                    Text(date,
-                        style: const TextStyle(
-                            color: AppColors.onTertiaryContainer, fontSize: 12)),
+                    Text(
+                      'Project License',
+                      style: TextStyle(color: p.muted, fontSize: 12),
+                    ),
+                    Text(
+                      date,
+                      style: TextStyle(color: p.muted, fontSize: 12),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(projectTitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(
+                  projectTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: p.text,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Purchase Price',
-                        style: TextStyle(color: AppColors.onTertiaryContainer, fontSize: 12)),
-                    Text(purchasePrice,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    Text(
+                      'Purchase Price',
+                      style: TextStyle(color: p.muted, fontSize: 12),
+                    ),
+                    Text(
+                      purchasePrice,
+                      style: TextStyle(
+                        color: p.text,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -164,13 +197,14 @@ class RequestCard extends StatelessWidget {
                         child: Text.rich(
                           TextSpan(
                             text: 'You receive: ',
-                            style: const TextStyle(
-                                color: AppColors.onTertiaryContainer, fontSize: 12),
+                            style: TextStyle(color: p.muted, fontSize: 12),
                             children: [
                               TextSpan(
                                 text: netReceive,
                                 style: const TextStyle(
-                                    color: _green, fontWeight: FontWeight.bold),
+                                  color: _green,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ],
                           ),
@@ -189,20 +223,23 @@ class RequestCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainer.withValues(alpha: 0.7),
+                    color: p.headerStart.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.inversePrimary.withValues(alpha: 0.35)),
+                    border: Border.all(color: p.accent.withValues(alpha: 0.35)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Details',
-                          style: TextStyle(
-                              color: AppColors.inversePrimary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12)),
-                      SizedBox(width: 4),
-                      Icon(Icons.arrow_forward, color: AppColors.inversePrimary, size: 14),
+                      Text(
+                        'Details',
+                        style: TextStyle(
+                          color: p.accent,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(Icons.arrow_forward, color: p.accent, size: 14),
                     ],
                   ),
                 ),

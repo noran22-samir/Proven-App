@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/user_bottom_nav.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 class FixedBottomNavBar extends StatelessWidget {
   const FixedBottomNavBar({
@@ -15,17 +16,42 @@ class FixedBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<BottomNavModel> items;
 
+  static String _localizedTitle(AppLocalizations l10n, String title) {
+    switch (title) {
+      case 'Market':
+        return l10n.market;
+      case 'Matchmaker':
+        return l10n.matchmaker;
+      case 'Orders':
+        return l10n.orders;
+      case 'Profile':
+        return l10n.profile;
+      case 'Projects':
+        return l10n.projects;
+      case 'Add':
+        return l10n.add;
+      case 'Requests':
+        return l10n.requests;
+      default:
+        return title;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.tertiary,
+        color: p.card,
         border: Border(
-          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.25)),
+          top: BorderSide(color: p.border.withValues(alpha: 0.25)),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
             blurRadius: 18,
             offset: const Offset(0, -4),
           ),
@@ -41,6 +67,7 @@ class FixedBottomNavBar extends StatelessWidget {
                 Expanded(
                   child: _NavItem(
                     item: items[i],
+                    title: _localizedTitle(l10n, items[i].title),
                     selected: i == currentIndex,
                     onTap: () {
                       if (i == currentIndex) return;
@@ -60,24 +87,25 @@ class FixedBottomNavBar extends StatelessWidget {
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.item,
+    required this.title,
     required this.selected,
     required this.onTap,
   });
 
   final BottomNavModel item;
+  final String title;
   final bool selected;
   final VoidCallback onTap;
 
-  static const _gold = Color(0xFFF2B84B);
-
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : AppColors.onTertiaryContainer;
+    final p = context.palette;
+    final color = selected ? p.text : p.muted;
 
     return Semantics(
       button: true,
       selected: selected,
-      label: item.title,
+      label: title,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -88,7 +116,7 @@ class _NavItem extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.inversePrimary.withValues(alpha: 0.10)
+                ? p.accent.withValues(alpha: 0.10)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
@@ -101,9 +129,9 @@ class _NavItem extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 width: selected ? 20 : 0,
                 height: 3,
-                decoration: const BoxDecoration(
-                  color: _gold,
-                  borderRadius: BorderRadius.vertical(
+                decoration: BoxDecoration(
+                  color: p.gold,
+                  borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(3),
                   ),
                 ),
@@ -116,12 +144,12 @@ class _NavItem extends StatelessWidget {
                 child: Icon(
                   selected ? item.activeIcon : item.icon,
                   size: 24,
-                  color: selected ? AppColors.inversePrimary : color,
+                  color: selected ? p.accent : color,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
-                item.title,
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

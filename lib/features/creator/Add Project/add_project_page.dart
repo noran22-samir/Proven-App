@@ -1,13 +1,13 @@
-// lib/features/creator/Add Project/add_project_page.dart   (بدّل الملف كله)
+
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/features/projects/cloudinary_service.dart';
 import 'package:proven/features/projects/projects_repository.dart';
 import 'add_project_components.dart';
-import 'add_project_palette.dart';
 import 'picked_images_grid.dart';
 import 'project_form_fields.dart';
 
@@ -250,7 +250,14 @@ class _AddProjectPageState extends State<AddProjectPage> {
                           if (_saving) ...[
                             const LinearProgressIndicator(minHeight: 3),
                             const SizedBox(height: 8),
-                            Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                            Text(
+                              _status,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: context.palette.muted,
+                                fontSize: 12,
+                              ),
+                            ),
                             const SizedBox(height: 14),
                           ],
                           SubmitButton(submitted: _submitted, onPressed: _saving ? () {} : _submit),

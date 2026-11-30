@@ -1,9 +1,9 @@
-// PATH: lib/features/creator/purchase_requests/presentation/widgets/contract_request_card.dart
-// ACTION: REPLACE the existing file (same place). The card now reads the real order map.
+
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
-import 'package:proven/core/theme/colors.dart';
+import 'package:proven/core/theme/app_palette.dart';
 import 'package:proven/features/projects/projects_repository.dart';
+import '../../../../../core/theme/colors.dart';
 
 const orderGold = Color(0xFFF2B84B);
 const orderGreen = Color(0xFF34D399);
@@ -25,7 +25,7 @@ Color orderStatusColor(String status) {
     case 'completed':
       return orderGreen;
     case 'delivered':
-      return AppColors.inversePrimary;
+      return const Color(0xFF818CF8);
     default:
       return orderGold; // paid = waiting for the creator
   }
@@ -57,6 +57,8 @@ class ContractRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     String s(String k) => (order[k] ?? '').toString().trim();
     final status = s('status');
     final color = orderStatusColor(status);
@@ -70,12 +72,12 @@ class ContractRequestCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.tertiaryContainer.withValues(alpha: 0.45),
+            color: p.card.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: needsAction
                   ? orderGold.withValues(alpha: 0.4)
-                  : AppColors.outline.withValues(alpha: 0.25),
+                  : p.border.withValues(alpha: 0.25),
             ),
           ),
           child: Column(
@@ -88,31 +90,41 @@ class ContractRequestCard extends StatelessWidget {
                     height: 44,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer.withValues(alpha: 0.6),
+                      color: p.headerStart.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppColors.inversePrimary.withValues(alpha: 0.3)),
+                        color: p.accent.withValues(alpha: 0.3),
+                      ),
                     ),
-                    child: Text(_initials(s('companyName')),
-                        style: const TextStyle(
-                            color: AppColors.inversePrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15)),
+                    child: Text(
+                      _initials(s('companyName')),
+                      style: TextStyle(
+                        color: p.accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(s('companyName').isEmpty ? 'Company' : s('companyName'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 15)),
+                        Text(
+                          s('companyName').isEmpty ? 'Company' : s('companyName'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: p.text,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(orderDate(order['createdAt']),
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.onTertiaryContainer)),
+                        Text(
+                          orderDate(order['createdAt']),
+                          style: TextStyle(fontSize: 12, color: p.muted),
+                        ),
                       ],
                     ),
                   ),
@@ -124,9 +136,14 @@ class ContractRequestCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: color.withValues(alpha: 0.4)),
                     ),
-                    child: Text(orderStatusLabel(status),
-                        style: TextStyle(
-                            color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      orderStatusLabel(status),
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -134,32 +151,44 @@ class ContractRequestCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.tertiary.withValues(alpha: 0.85),
+                  color: p.bg.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                  border: Border.all(color: p.border.withValues(alpha: 0.15)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Project',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColors.onTertiaryContainer)),
+                    Text(
+                      'Project',
+                      style: TextStyle(fontSize: 12, color: p.muted),
+                    ),
                     const SizedBox(height: 4),
-                    Text(s('projectTitle'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 14)),
+                    Text(
+                      s('projectTitle'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.text,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Text('Purchase price',
-                            style: TextStyle(
-                                fontSize: 12, color: AppColors.onTertiaryContainer)),
+                        Text(
+                          'Purchase price',
+                          style: TextStyle(fontSize: 12, color: p.muted),
+                        ),
                         const Spacer(),
-                        Text(orderMoney(order['price']),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 15)),
+                        Text(
+                          orderMoney(order['price']),
+                          style: TextStyle(
+                            color: p.text,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -177,8 +206,11 @@ class ContractRequestCard extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.payments_outlined,
-                              color: orderGreen, size: 16),
+                          const Icon(
+                            Icons.payments_outlined,
+                            color: orderGreen,
+                            size: 16,
+                          ),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
@@ -186,9 +218,10 @@ class ContractRequestCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: orderGreen,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold),
+                                color: orderGreen,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -201,21 +234,28 @@ class ContractRequestCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: needsAction
                           ? AppColors.brandNavy
-                          : AppColors.primaryContainer.withValues(alpha: 0.7),
+                          : p.headerStart.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                          color: AppColors.inversePrimary.withValues(alpha: 0.35)),
+                        color: p.accent.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        Text(needsAction ? 'Deliver' : 'Details',
-                            style: const TextStyle(
-                                color: AppColors.inversePrimary,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12)),
+                        Text(
+                          needsAction ? 'Deliver' : 'Details',
+                          style: TextStyle(
+                            color: needsAction ? Colors.white : p.accent,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.arrow_forward,
-                            color: AppColors.inversePrimary, size: 14),
+                        Icon(
+                          Icons.arrow_forward,
+                          color: needsAction ? Colors.white : p.accent,
+                          size: 14,
+                        ),
                       ],
                     ),
                   ),

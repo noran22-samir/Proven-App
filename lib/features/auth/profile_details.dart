@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:proven/features/auth/auth_widgets.dart';
 import 'package:proven/features/auth/role_selection_screen.dart';
 import 'package:proven/features/auth/signup.dart';
+import 'package:proven/l10n/app_localizations.dart';
 
 // Step 3 of 3: the user's details (shown after the email is verified)
 class ProfileDetailsScreen extends StatefulWidget {
@@ -84,20 +85,22 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   String? _validateOptional(String? value) => null;
 
   String? _validateYear(String? value) {
+    final l10n = AppLocalizations.of(context)!;
     if (value == null || value.trim().isEmpty) return null;
 
     if (!RegExp(r'^\d{4}$').hasMatch(value.trim())) {
-      return 'Enter a valid 4-digit year';
+      return l10n.validFourDigitYear;
     }
 
     final year = int.parse(value.trim());
     if (year < 1950 || year > DateTime.now().year + 10) {
-      return 'Enter a reasonable year';
+      return l10n.reasonableYear;
     }
     return null;
   }
 
   String? _validatePhone(String? value) {
+    final l10n = AppLocalizations.of(context)!;
     final phone = value?.trim() ?? '';
     if (phone.isEmpty) return null;
 
@@ -106,10 +109,10 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
 
     if (_isCompany) {
       if (!mobile.hasMatch(phone) && !landline.hasMatch(phone)) {
-        return 'Enter a valid Egyptian phone number';
+        return l10n.validEgyptPhone;
       }
     } else if (!mobile.hasMatch(phone)) {
-      return 'Enter a valid number, like 01012345678';
+      return l10n.validPhoneExample;
     }
     return null;
   }
@@ -164,6 +167,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AuthColors.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final enabled = !widget.isLoading;
 
     return AuthShell(
@@ -173,7 +177,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Your details',
+            l10n.yourDetails,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -182,11 +186,11 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Step 3 of 3 · Almost done',
+            l10n.detailsStep,
             style: TextStyle(fontSize: 15, color: c.secondaryText),
           ),
           const SizedBox(height: 14),
-          AuthRoleChip(role: widget.role, prefix: 'Signing up as'),
+          AuthRoleChip(role: widget.role, prefix: l10n.signingUpAs),
           const SizedBox(height: 20),
 
           Form(
@@ -209,7 +213,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
           ],
 
           AuthPrimaryButton(
-            label: 'Finish',
+            label: l10n.finish,
             onPressed: widget.isLoading ? null : _submit,
             isLoading: widget.isLoading,
           ),
@@ -219,17 +223,18 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   }
 
   List<Widget> _creatorFields(bool enabled, AuthColors c) {
+    final l10n = AppLocalizations.of(context)!;
     return [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: AuthTextField(
-              label: 'First Name',
+              label: l10n.firstName,
               hint: 'Omar',
               icon: Icons.person_outline_rounded,
               controller: _firstNameController,
-              validator: (v) => _required(v, 'First name is required'),
+              validator: (v) => _required(v, l10n.firstNameRequired),
               enabled: enabled,
               keyboardType: TextInputType.name,
               capitalization: TextCapitalization.words,
@@ -239,11 +244,11 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: AuthTextField(
-              label: 'Last Name',
+              label: l10n.lastName,
               hint: 'Hassan',
               icon: Icons.person_outline_rounded,
               controller: _lastNameController,
-              validator: (v) => _required(v, 'Last name is required'),
+              validator: (v) => _required(v, l10n.lastNameRequired),
               enabled: enabled,
               keyboardType: TextInputType.name,
               capitalization: TextCapitalization.words,
@@ -256,7 +261,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       _phoneField(enabled, '01012345678'),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'University (optional)',
+        label: l10n.universityOptional,
         hint: 'Cairo University',
         icon: Icons.school_outlined,
         controller: _universityController,
@@ -266,7 +271,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       ),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Faculty (optional)',
+        label: l10n.facultyOptional,
         hint: 'Computer Science',
         icon: Icons.account_balance_outlined,
         controller: _facultyController,
@@ -276,7 +281,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       ),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Graduation Year (optional)',
+        label: l10n.graduationYearOptional,
         hint: '2027',
         icon: Icons.calendar_today_outlined,
         controller: _graduationYearController,
@@ -290,7 +295,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       ),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Specialization (optional)',
+        label: l10n.specializationOptional,
         hint: 'Mobile Development',
         icon: Icons.code_rounded,
         controller: _specializationController,
@@ -305,13 +310,14 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   }
 
   List<Widget> _companyFields(bool enabled) {
+    final l10n = AppLocalizations.of(context)!;
     return [
       AuthTextField(
-        label: 'Company Name',
+        label: l10n.companyName,
         hint: 'Proven',
         icon: Icons.apartment_rounded,
         controller: _companyNameController,
-        validator: (v) => _required(v, 'Company name is required'),
+        validator: (v) => _required(v, l10n.companyNameRequired),
         enabled: enabled,
         keyboardType: TextInputType.name,
         capitalization: TextCapitalization.words,
@@ -319,11 +325,11 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       ),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Industry',
+        label: l10n.industry,
         hint: 'Software Development',
         icon: Icons.business_outlined,
         controller: _industryController,
-        validator: (v) => _required(v, 'Industry is required'),
+        validator: (v) => _required(v, l10n.industryRequired),
         enabled: enabled,
         capitalization: TextCapitalization.words,
       ),
@@ -331,7 +337,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       _phoneField(enabled, '0234567890'),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Founded Year (optional)',
+        label: l10n.foundedYearOptional,
         hint: '2020',
         icon: Icons.calendar_today_outlined,
         controller: _foundedYearController,
@@ -345,7 +351,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       ),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Location (optional)',
+        label: l10n.locationOptional,
         hint: 'Cairo, Egypt',
         icon: Icons.location_on_outlined,
         controller: _locationController,
@@ -355,7 +361,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       ),
       const SizedBox(height: 16),
       AuthTextField(
-        label: 'Company Description (optional)',
+        label: l10n.descriptionOptional,
         hint: 'Tell us about your company',
         icon: Icons.description_outlined,
         controller: _descriptionController,
@@ -370,8 +376,9 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   }
 
   Widget _phoneField(bool enabled, String hint) {
+    final l10n = AppLocalizations.of(context)!;
     return AuthTextField(
-      label: 'Phone Number (optional)',
+      label: l10n.phoneOptional,
       hint: hint,
       icon: Icons.phone_outlined,
       controller: _phoneController,
@@ -421,12 +428,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
     );
   }
 
-  Widget _genderOption(
-    AuthColors c,
-    Gender value,
-    String text,
-    IconData icon,
-  ) {
+  Widget _genderOption(AuthColors c, Gender value, String text, IconData icon) {
     final isSelected = _gender == value;
 
     return Expanded(
@@ -434,9 +436,9 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
         onTap: widget.isLoading
             ? null
             : () => setState(() {
-                  _gender = value;
-                  _showGenderError = false;
-                }),
+                _gender = value;
+                _showGenderError = false;
+              }),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 54,

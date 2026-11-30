@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:proven/core/theme/colors.dart';
@@ -10,6 +11,7 @@ import 'admin_project_review_page.dart';
 import 'admin_ui.dart';
 import 'order_details_sheet.dart';
 import 'project_card.dart';
+import 'package:proven/core/theme/app_palette.dart';
 
 typedef _Map = Map<String, dynamic>;
 
@@ -111,8 +113,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Scaffold(
-      backgroundColor: AppColors.tertiary,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -168,21 +172,30 @@ class _AdminDashboardState extends State<AdminDashboard> {
       const SizedBox(height: 14),
       ..._tabBody(),
       const SizedBox(height: 10),
-      const Row(
+      Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.lock_outline_rounded,
-              size: 13, color: AppColors.onTertiaryContainer),
-          SizedBox(width: 6),
-          Text('Payouts are tracked and released by the admin',
-              style: TextStyle(
-                  fontSize: 11.5, color: AppColors.onTertiaryContainer)),
+          Icon(
+            Icons.lock_outline_rounded,
+            size: 13,
+            color: context.palette.muted,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Payouts are tracked and released by the admin',
+            style: TextStyle(
+              fontSize: 11.5,
+              color: context.palette.muted,
+            ),
+          ),
         ],
       ),
     ];
   }
 
   Widget _tabs() {
+    final p = context.palette;
+
     final labels = [
       'Pending  ${_pending!.length}',
       'Orders  ${_allOrders!.length}',
@@ -191,9 +204,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.tertiaryContainer.withValues(alpha: 0.55),
+        color: p.card.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.25)),
+        border: Border.all(color: p.border.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
@@ -210,7 +223,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: i == _tab
-                          ? AppColors.inversePrimary.withValues(alpha: 0.5)
+                          ? p.accent.withValues(alpha: 0.5)
                           : Colors.transparent,
                     ),
                   ),
@@ -219,9 +232,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: i == _tab ? FontWeight.w700 : FontWeight.w500,
-                      color: i == _tab
-                          ? Colors.white
-                          : AppColors.onTertiaryContainer,
+                      color: i == _tab ? Colors.white : p.muted,
                     ),
                   ),
                 ),
@@ -265,6 +276,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   List<Widget> _orderList() {
+    final p = context.palette;
+
     final all = _allOrders!;
     int count(String s) =>
         s == 'all' ? all.length : all.where((o) => o['status'] == s).length;
@@ -291,13 +304,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: sel
-                      ? AppColors.primaryContainer
-                      : AppColors.tertiaryContainer.withValues(alpha: 0.5),
+                      ? p.headerStart
+                      : p.card.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: sel
-                        ? AppColors.inversePrimary
-                        : AppColors.outline.withValues(alpha: 0.3),
+                        ? p.accent
+                        : p.border.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
@@ -305,7 +318,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                    color: sel ? Colors.white : AppColors.onTertiaryContainer,
+                    color: sel ? Colors.white : p.muted,
                   ),
                 ),
               ),
@@ -323,7 +336,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
         )
       else
-        for (final o in shown) AdminOrderCard(order: o, onTap: () => _openOrder(o)),
+        for (final o in shown)
+          AdminOrderCard(order: o, onTap: () => _openOrder(o)),
     ];
   }
 }
